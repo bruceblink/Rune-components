@@ -16,3 +16,4 @@
 - Add opt-in `GALLERY_INPUT_SAMPLE=1` for synthetic TextInput mode checks in the Gallery. Existing localized reference visuals clear this option.
 - Expand the Gallery progress-state control to expose a zero measurement and test state-derived value text, numeric values, accessibility actions and locale changes across the complete lifecycle.
 - G4.3: add static, localized, non-interactive StatusBadge over Rune Kit Core Badge and independent three-consumer synthetic Gallery story; production compatibility remains pending.
+- G4.3.1: add read-only three-consumer Git manifest/lock audit, exact source and toolchain comparison, and isolated A/B facade compatibility evidence; no production pin or release-gate changes.
