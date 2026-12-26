@@ -28,8 +28,8 @@ G3.3 与 G4.1 结果适用于当时固定的 Siftivra `efebfc344ae18397d2c218ee1
 | G3.3 | 旧快照开发探针完成 | 候选组件提交是 `d6cbe264d1fae5b2d55b3f8d2134270f02bbd930`。候选锁不代表真实产品接入 |
 | G4.1 | 组件工程验收完成 | [PR #4](https://github.com/bruceblink/rune-components/pull/4) head `9509760` 的[托管 CI 运行](https://github.com/bruceblink/rune-components/actions/runs/51334316018)三平台成功。该次验收代码树绑定到 `ed8817c` 与 `940a14d`。当前计划提交包含后续文档更新 |
 | G4.2 | 完成 | Siftivra `32/32`、RoamSend `4/4`。已核对 action 与 toggle 语义的固定 Rune API。separator 对比度作为产品主题与边框角色记录，未进入组件 API 增量 |
-| G4.3 | 未进入 | G4.2 没有发现待实现的公共 API 增量。只有后续消费者证据证明存在共同上游 API 缺口时，才重新评估 |
-| G5 | 未开始 | 需要成对的实际产品接入、生产锁和原生验收 |
+| G4.3 | 组件候选完成 | 三消费者 StatusBadge 已合并；[G4.3](g43-triad-status-badge.md) 与 [G4.3.1](g431-triad-version-audit.md)。三方版本尚不一致，不能正式接入 |
+| G5 | 未开始 | 需要三方实际产品接入、生产锁和原生验收 |
 
 托管 CI 提供构建、无头测试和 CPU 视觉证据，不覆盖真实 IME、屏幕阅读器或设备性能。`940a14d` 的[独立 push 运行](https://github.com/bruceblink/rune-components/actions/runs/51357198738)因 macOS ARM64 runner 未能分配而失败。`ed8817c` 的[push 运行](https://github.com/bruceblink/rune-components/actions/runs/51360653388)最后记录于 2026-12-23 14:59 UTC，当时 Ubuntu 和 Windows 已成功，macOS 正在排队。该记录描述当时观察到的任务状态，不作为当前计划完成证据。G4.1 验收依据见[验收记录](g41-status-notice.md)。
 
@@ -49,12 +49,12 @@ G4.2 已确定复用 Rune Kit Core，不新增组件。Siftivra 产品实现、�
 
 下一步按[原生平台手册](native-platform.md)继续 Rune Components 窗口、IME、辅助技术、视觉和设备性能验收。每项结论记录源码、命令和平台证据。G4.2 本地源码探针不替代这些原生检查，也不替代 G5 的实际产品接入。
 
-G5 开始前，两个产品必须能用相同、获批的 Rune 与组件提交构建。随后核对真实产品锁文件、许可证、发布清单和回滚步骤。G3.3 候选锁与 G4.1 本地源码探针不能作为生产验收。兼容规则见[版本策略](compatibility-policy.md)和[发布策略](release-policy.md)。
+G5 开始前，三个产品必须能用相同、获批的 Rune 与组件提交构建。随后核对真实产品锁文件、许可证、发布清单和回滚步骤。G3.3 候选锁与 G4.1 本地源码探针不能作为生产验收。兼容规则见[版本策略](compatibility-policy.md)和[发布策略](release-policy.md)。
 
 ## 实施责任和失败处理
 
 - 组件维护者固定来源版本，记录差异，设计状态 API，维护两个 crate、Gallery、探针和仓库内验收记录。
-- 消费者维护者负责业务状态、授权、数据、产品语言、基础色板及产品界面批准。实际产品迁移需要两个产品分别评审。
+- 消费者维护者负责业务状态、授权、数据、产品语言、基础色板及产品界面批准。实际产品迁移需要三个产品分别评审。
 - 审查者检查上游复用、接口兼容、无障碍语义、测试和来源范围。缺少已批准的产品语义时保留未完成状态。
 
 本地或托管检查失败后，先记下失败提交、命令、平台和日志。确认失败来自实现、产品快照、测试前提或 runner 后，修正具体问题并重跑受影响的检查。runner 无法分配时记录为环境失败，不能写成检查通过。产品源码变化时，先审查差异并更新配对探针基线，再报告结果。
@@ -72,3 +72,5 @@ macOS `27.2.1` ARM64 真窗检查使用带 Metal 和 Accessibility 支持的 Gal
 ## 2026-12-26 G4.3 三消费对象增量
 
 所有者明确将 PAP Rune 桌面与 Siftivra、RoamSend 纳入同一组件需求来源。现有 G3/G4 历史验收仍有效，不代表三个产品已接入。当前仅提取静态 StatusBadge 的已识别共同语义并保持已有 Rune/组件版本，不改变产品研发顺序。见 [G4.3 三消费者源码、组件决策和共同版本验收](g43-triad-status-badge.md)。G5 发布需三产品同一已发布组件版本、同一 immutable Rune/source、各自实际编译/测试/原生验收及扩展生产锁门禁，未完成则保持 unreleased。
+
+G4.3.1 已完成真实三方版本盘点和隔离编译差异实验：[三消费者审计与候选 A/B 对比](g431-triad-version-audit.md)。B 的完整 workspace 因上游移除 test-hooks 无法解析；B 仅 facade 编译及 22 项合同/主题测试通过，不代表 Gallery 或产品验收。当前仍保持既有固定基线。
