@@ -53,6 +53,6 @@ Rune Kit Core 保持控件的视觉、布局和可访问节点实现。组件门
 
 ## 依赖与发布范围
 
-`rune-component-contracts` 保持无依赖。Rune 与 Rune Kit Core 在同一个完整 Git revision。`rune-components` 与 contracts 使用相同版本、同一提交树。Gallery 的 `test-hooks` 和 `frame-profile` 不进入默认组件库依赖。主题适配器留在 `rune-components`，只有实际的独立复用边界出现后才拆成新 crate。
+`rune-component-contracts` 保持无依赖。Rune 与 Rune Kit Core 在同一个完整 Git revision。`rune-components` 与 contracts 使用相同版本、同一提交树。Gallery 的 `frame-profile` 不进入默认组件库依赖；Gallery 不请求未使用的字体 `test-hooks`。主题适配器留在 `rune-components`，只有实际的独立复用边界出现后才拆成新 crate。
 
 产品使用的提交、依赖锁和未完成验收状态见[版本策略](compatibility-policy.md)、[产品源码验证](../integration/README.md)与[设计开发计划](01-design-development-plan.md)。API 细节见[组件规格](component-specification.md)。

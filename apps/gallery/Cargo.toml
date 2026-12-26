@@ -6,7 +6,7 @@ license = "GPL-3.0-or-later"
 rust-version = "1.99.1"
 publish = false
 [dependencies]
-rune = { workspace = true, features = ["test-hooks"] }
+rune.workspace = true
 rune-kit-core.workspace = true
 rune-components.workspace = true
 rune-component-contracts.workspace = true
