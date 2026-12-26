@@ -73,4 +73,4 @@ macOS `27.2.1` ARM64 真窗检查使用带 Metal 和 Accessibility 支持的 Gal
 
 所有者明确将 PAP Rune 桌面与 Siftivra、RoamSend 纳入同一组件需求来源。现有 G3/G4 历史验收仍有效，不代表三个产品已接入。当前仅提取静态 StatusBadge 的已识别共同语义并保持已有 Rune/组件版本，不改变产品研发顺序。见 [G4.3 三消费者源码、组件决策和共同版本验收](g43-triad-status-badge.md)。G5 发布需三产品同一已发布组件版本、同一 immutable Rune/source、各自实际编译/测试/原生验收及扩展生产锁门禁，未完成则保持 unreleased。
 
-G4.3.1 已完成真实三方版本盘点和隔离编译差异实验：[三消费者审计与候选 A/B 对比](g431-triad-version-audit.md)。B 的完整 workspace 因上游移除 test-hooks 无法解析；B 仅 facade 编译及 22 项合同/主题测试通过，不代表 Gallery 或产品验收。当前仍保持既有固定基线。
+G4.3.1 已完成真实三方版本盘点和隔离编译差异实验：[三消费者审计与候选 A/B 对比](g431-triad-version-audit.md)。G4.3.1 初始 B 的完整 workspace 因较早的 Rune 缺少 test-hooks 无法解析；G4.3.2 已去除 Gallery 不使用的特性声明，并在 A、B 两份完整 workspace 逐一实测全部 41 项现有 Rust 测试通过。仍保持既有 A 固定基线；三消费者及原生平台验收尚未完成。

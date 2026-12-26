@@ -28,7 +28,7 @@ Sip 将外观入口固定在侧栏底部。它不随内容滚动。借鉴这项�
 
 先使用 Rune 和 Rune Kit Core 已有控件，再考虑薄包装。当两个产品的状态语义相同，但宿主重复编写同类的状态到控件映射时，共享 API 可以减少重复并复用状态测试。产品自己的品牌颜色、票据规则、搜索操作、网络请求和文件处理继续由产品实现。组件不创建渲染器、不在帧循环做 I/O，也不包含页面、通知队列或业务流程。
 
-`rune-component-contracts` 保持独立于 Rune。主题适配器留在 `rune-components`，因为目前没有第二个独立复用边界。Gallery 只展示参考映射，不能批准产品视觉。`test-hooks` 和 `frame-profile` 只进入 Gallery 或专项检查，不进入默认组件库依赖。
+`rune-component-contracts` 保持独立于 Rune。主题适配器留在 `rune-components`，因为目前没有第二个独立复用边界。Gallery 只展示参考映射，不能批准产品视觉。`frame-profile` 只进入 Gallery 或专项检查，不进入默认组件库依赖；Gallery 不请求未使用的上游字体 `test-hooks`。
 
 ## 何时新增或暂缓
 
