@@ -1,7 +1,7 @@
 # Rune Components
 A Rust component library built on Rune and Rune Kit Core, with explicit state contracts, semantic themes, and a runnable Gallery. Consumer targets: Siftivra, RoamSend, and Personal Agent Platform (PAP).
 
-**Development status:** 0.1.0, unreleased. Components: Button, TextInput, Progress, Notice, StatusBadge (candidate). Native/device acceptance ongoing; not production-ready.
+**Development status:** 0.1.0-rc.1 release candidate. Components: Button, TextInput, Progress, Notice, StatusBadge (candidate). Native/device acceptance ongoing; not production-ready.
 
 ## Build and run
 Rust 1.99.1 (rust-toolchain.toml). Cargo fetches Rune at the exact Git revision in Cargo.toml and Cargo.lock. No sibling Rune checkout is required.
@@ -27,7 +27,7 @@ Windows: append .exe to binary path. Native GUI needs a desktop/compositor; see 
 - scripts/: lock checks, visual evidence, native diagnostics.
 - docs/: product, architecture, roadmap, release/acceptance.
 
-See examples/README.md, benchmarks/README.md, CONTRIBUTING.md and docs/compatibility-policy.md. Source is GPL-3.0-or-later; Rune is an external MIT dependency (NOTICE). No public release or consumer migration yet.
+See examples/README.md, benchmarks/README.md, CONTRIBUTING.md and docs/compatibility-policy.md. Source is GPL-3.0-or-later; Rune is an external MIT dependency (NOTICE). No formal production release or consumer migration. Development source pre-releases follow [release policy](docs/release-policy.md).
 
 当前设计边界、阶段状态和开发顺序见[设计与开发计划](docs/01-design-development-plan.md)。
 

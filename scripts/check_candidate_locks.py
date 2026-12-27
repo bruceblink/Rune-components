@@ -11,7 +11,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 def check_candidate(lock, manifest, policy, candidate):
     if candidate.get("status") != "unreleased-candidate" or candidate.get("production_eligible") is not False:
         raise ValueError("expected an unreleased, non-production candidate")
-    rune_source, component_source = validate_sources(lock, policy, candidate["component_commit"])
+    # Historical development candidates keep their original immutable version.
+    historical = {**policy, "rune_components_version": candidate["component_version"]}
+    rune_source, component_source = validate_sources(lock, historical, candidate["component_commit"])
     for name in ("rune", "rune-kit-core", "rune-components", "rune-component-contracts"):
         dep = manifest["dependencies"][name]
         upstream = name in ("rune", "rune-kit-core")
@@ -19,7 +21,7 @@ def check_candidate(lock, manifest, policy, candidate):
             policy["rune_components_git_url"], candidate["component_commit"])
         if (dep.get("git"), dep.get("rev")) != expected or any(k in dep for k in ("path", "branch", "tag")):
             raise ValueError(f"{name}: manifest is not an exact Git pin")
-        if not upstream and dep.get("version") != "=" + policy["rune_components_version"]:
+        if not upstream and dep.get("version") != "=" + historical["rune_components_version"]:
             raise ValueError(f"{name}: manifest needs exact component version")
     for package in lock["package"]:
         source = package.get("source", "")

@@ -76,12 +76,12 @@ cargo test --locked --manifest-path integration/siftivra/Cargo.toml --test theme
 
 ## G5 实际产品锁检查
 
-正式发布仍未完成，实际产品锁检查当前为 `NOT_RUN`。发布时需使用获批策略和两个产品实际生成的锁文件，执行以下检查。
+正式发布仍未完成，实际产品锁检查当前为 `NOT_RUN`。发布时需使用获批策略和三个产品实际生成的锁文件，执行以下检查。
 
 ```sh
-python scripts/check_consumer_locks.py /path/to/siftivra/Cargo.lock /path/to/roamsend/Cargo.lock --policy /path/to/approved-release-policy.json
+python scripts/check_consumer_locks.py /path/to/siftivra/Cargo.lock /path/to/roamsend/Cargo.lock /path/to/pap/Cargo.lock --policy /path/to/approved-release-policy.json
 ```
 
-只有发布策略、版本和组件提交获批后，此检查才适用于发布验收。候选锁和本地探针锁不作为实际产品锁。
+只有发布策略、版本和组件提交获批后，此检查才适用于发布验收。候选锁和本地探针锁不作为实际产品锁。此工具只核验依赖身份，不能独立证明产品来源、原生平台或正式发布验收。
 
 阶段记录见 [G3.3 配对候选](../docs/g33-paired-consumers.md)、[G4.1 Notice](../docs/g41-status-notice.md) 和 [发布策略](../docs/release-policy.md)。
