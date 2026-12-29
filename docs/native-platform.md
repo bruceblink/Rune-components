@@ -2,7 +2,7 @@
 
 ## 固定来源与启动
 
-从 GitHub 或本地检出指定的组件提交，先核对 `compatibility-policy.json`、Rust 版本和锁定依赖。每台设备使用 Rust `1.99.1` 重新构建 Gallery，不复用其他系统生成的二进制。
+从 GitHub 或本地检出指定的组件提交，先核对 `compatibility-policy.json`、Rust 版本和锁定依赖。当前主线使用 Rust `1.101.0` 重新构建 Gallery，不复用其他系统生成的二进制。复核历史记录时使用记录中的工具链版本。
 
 支持的原生记录范围如下。
 
@@ -13,7 +13,7 @@
 先运行 `cargo metadata --locked` 和 [验收标准](acceptance-standard.md) 中的本地检查，再构建并启动 Gallery。
 
 ```sh
-cargo +1.99.1 build --locked -p rune-components-gallery --features visual,native-perf
+cargo +1.101.0 build --locked -p rune-components-gallery --features visual,native-perf
 mkdir -p evidence/native
 python scripts/native_device.py --binary target/debug/rune-components-gallery --out evidence/native/window-sift-zh --product sift --locale zh-Hans
 python scripts/native_device.py --binary target/debug/rune-components-gallery --out evidence/native/perf-10hz --mode perf --rate 10 --runs 3
@@ -23,7 +23,7 @@ python scripts/native_device.py --binary target/debug/rune-components-gallery --
 macOS ARM64 的正式设备测量需显式启用 Rune Metal 后端，并记录编译器版本与 Gallery 哈希。
 
 ```sh
-cargo +1.99.1 build --locked -p rune-components-gallery --features visual,native-perf,rune/metal-backend
+cargo +1.101.0 build --locked -p rune-components-gallery --features visual,native-perf,rune/metal-backend
 shasum -a 256 target/debug/rune-components-gallery
 python scripts/native_device.py --binary target/debug/rune-components-gallery --out evidence/native/perf-metal-10hz --mode perf --rate 10 --runs 3
 python scripts/native_device.py --binary target/debug/rune-components-gallery --out evidence/native/perf-metal-60hz --mode perf --rate 60 --runs 3

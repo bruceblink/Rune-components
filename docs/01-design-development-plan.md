@@ -1,12 +1,16 @@
 # Rune Components 设计与开发计划
 
-更新日期：2026-12-24
+更新日期：2026-12-29
+
+## 当前开发工具链
+
+本库使用 Rust `1.101.0` 编译和测试。`rust-toolchain.toml` 固定该版本，Cargo 的 `rust-version` 保持 `1.99.1`，用于声明最低兼容版本。此调整仅适用于本库，Rune 与 Rune Kit Core 的提交保持不变。下文历史验收记录保留当时使用的版本。
 
 **当前进度** G4.2 消费者源码和 Rune Kit Core API 对照已完成。固定上游 `IconButton` 通过合成 Runtime 表达 Siftivra action 和 RoamSend pressed toggle 行为，未发现需要新增的公共 API。当前 Siftivra `3a6e84c` 本地探针通过 `32/32`，RoamSend `a073c57` 通过 `4/4`。真实产品接入、组件库原生验收和正式发布仍未完成。
 
 ## 当前代码和产品基线
 
-本次计划审查的代码基线是 `7a909545f738ba17303a8ab79e97f484533fbf4a`。Rune 与 Rune Kit Core 均固定为 `080b6271e3f0d3e15b2d7c0a718265217a6a8084`，项目测试工具链为 Rust `1.99.1`。
+本次计划审查的历史代码基线是 `7a909545f738ba17303a8ab79e97f484533fbf4a`。Rune 与 Rune Kit Core 均固定为 `080b6271e3f0d3e15b2d7c0a718265217a6a8084`，该基线的测试工具链为 Rust `1.99.1`。
 
 以下产品源码提交各有用途。RoamSend main 是产品主线参考，PR #9 是源码探针来源。Siftivra 当前源码复核快照已完成 G4.2 本地行为探针。
 

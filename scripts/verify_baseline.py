@@ -155,6 +155,20 @@ def metadata(root, target, offline):
     return json.loads(subprocess.check_output(cmd, cwd=root, text=True))
 
 
+def validate_toolchain(policy):
+    pin = policy["tested_rust_toolchain"]
+    if not isinstance(pin, str) or not re.fullmatch(r"\d+\.\d+\.\d+", pin):
+        raise ValueError("toolchain policy must specify an exact stable version")
+    toolchain = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())
+    if toolchain["toolchain"]["channel"] != pin:
+        raise ValueError("toolchain declaration differs from policy")
+    version = subprocess.check_output(["rustc", "-vV"], cwd=ROOT, text=True)
+    releases = [line.removeprefix("release: ") for line in version.splitlines() if line.startswith("release: ")]
+    if releases != [pin]:
+        raise ValueError(f"rustc release differs from toolchain policy {pin}")
+    return version
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target")
@@ -164,8 +178,8 @@ def main():
     policy = json.loads((ROOT / "compatibility-policy.json").read_text())
     candidate = json.loads((ROOT / "integration/candidate-policy.json").read_text())
     validate_workspaces(policy, candidate)
+    version = validate_toolchain(policy)
     if not args.target:
-        version = subprocess.check_output(["rustc", "-vV"], text=True)
         args.target = next(x.split(": ", 1)[1] for x in version.splitlines() if x.startswith("host: "))
     result = validate_graph(metadata(ROOT, args.target, args.offline), policy)
     for name, (version, source, _) in result.items():

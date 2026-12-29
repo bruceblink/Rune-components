@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- Pin this repository's build and test toolchain to Rust 1.101.0. Keep the minimum Cargo Rust version at 1.99.1 and the Rune revision unchanged.
 - Add an optional OpenCode Gallery preview with localized, interactive component examples and headless CPU checks.
 - G4.4: add static EmptyState with optional description, localized Gallery stories and headless CPU checks.
 - 检查根工作区及四个验证工程的 Rune Git 地址、完整提交和全平台锁来源。冻结候选继续使用原组件版本。

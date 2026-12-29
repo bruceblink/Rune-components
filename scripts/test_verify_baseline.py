@@ -92,7 +92,7 @@ class BaselinePins(unittest.TestCase):
     def test_default_command_checks_frozen_candidate_lock_before_metadata(self):
         with tempfile.TemporaryDirectory() as temp:
             root = pathlib.Path(temp)
-            for name in ("compatibility-policy.json", "Cargo.toml", "Cargo.lock",
+            for name in ("compatibility-policy.json", "rust-toolchain.toml", "Cargo.toml", "Cargo.lock",
                          "integration/candidate-policy.json"):
                 destination = root / name
                 destination.parent.mkdir(parents=True, exist_ok=True)
@@ -114,6 +114,27 @@ class BaselinePins(unittest.TestCase):
         self.policy["rune_commit"] = self.policy["rune_commit"][:12]
         with self.assertRaises(ValueError):
             self.validate()
+
+    def test_toolchain_pin_matches_policy_and_compiler(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            pin = self.policy["tested_rust_toolchain"]
+            toolchain = root / "rust-toolchain.toml"
+            toolchain.write_text(f'[toolchain]\nchannel = "{pin}"\n')
+            with patch.object(baseline, "ROOT", root), patch.object(
+                baseline.subprocess, "check_output", return_value=f"release: {pin}\nhost: test-host\n"
+            ) as rustc:
+                baseline.validate_toolchain(self.policy)
+                rustc.assert_called_once_with(["rustc", "-vV"], cwd=root, text=True)
+                toolchain.write_text('[toolchain]\nchannel = "stable"\n')
+                with self.assertRaisesRegex(ValueError, "toolchain"):
+                    baseline.validate_toolchain(self.policy)
+                toolchain.write_text(f'[toolchain]\nchannel = "{pin}"\n')
+                with patch.object(baseline.subprocess, "check_output", return_value="release: 0.0.0\n"):
+                    with self.assertRaisesRegex(ValueError, "rustc"):
+                        baseline.validate_toolchain(self.policy)
+                with self.assertRaisesRegex(ValueError, "toolchain"):
+                    baseline.validate_toolchain({**self.policy, "tested_rust_toolchain": "stable"})
 
     def test_lock_rejects_other_platform_source(self):
         self.lock["package"].append({

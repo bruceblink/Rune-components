@@ -6,7 +6,7 @@ A Rust component library built on Rune and Rune Kit Core, with explicit state co
 The `v0.1.0-rc.1` tag identifies the earlier development source prerelease at `df45f40`. Subsequent development source includes EmptyState and the optional OpenCode Gallery preview. The tag and consumer pins remain unchanged.
 
 ## Build and run
-Rust 1.99.1 (rust-toolchain.toml). Cargo fetches Rune at the exact Git revision in Cargo.toml and Cargo.lock. No sibling Rune checkout is required.
+Use Rust 1.101.0 for this repository's builds and tests (`rust-toolchain.toml`). The Cargo `rust-version` remains 1.99.1 as the minimum compatibility declaration. This toolchain pin applies only to this repository. Cargo fetches Rune at the exact Git revision in Cargo.toml and Cargo.lock. No sibling Rune checkout is required.
 ```sh
 cargo test --locked --workspace --features rune-components-gallery/visual
 cargo clippy --locked --workspace --all-targets --features rune-components-gallery/visual --no-deps -- -D warnings
