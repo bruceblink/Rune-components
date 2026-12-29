@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- G4.4: add static EmptyState with optional description, localized Gallery stories and headless CPU checks.
 - 检查根工作区及四个验证工程的 Rune Git 地址、完整提交和全平台锁来源。冻结候选继续使用原组件版本。
 - 可选 Rune 主题声明使用同一提交时，检查锁中的主题版本和来源。
 

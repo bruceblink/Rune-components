@@ -1,5 +1,6 @@
 mod benchmark;
 mod component_view;
+mod empty_state;
 mod gallery_view;
 mod model;
 mod native_window;
@@ -11,6 +12,8 @@ mod theme;
 
 #[cfg(test)]
 mod tests_core;
+#[cfg(test)]
+mod tests_empty_state;
 #[cfg(test)]
 mod tests_notice;
 #[cfg(test)]

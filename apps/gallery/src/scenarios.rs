@@ -182,6 +182,8 @@ pub(super) fn init() -> Fixture {
     s.components_story = std::env::var("GALLERY_STORY").as_deref() == Ok("components");
     s.notice_story = std::env::var("GALLERY_STORY").as_deref() == Ok("notice");
     s.badge_story = std::env::var("GALLERY_STORY").as_deref() == Ok("status-badge");
+    s.empty_story = std::env::var("GALLERY_STORY").as_deref() == Ok("empty-state");
+    s.empty_pap = std::env::var("GALLERY_PRODUCT").as_deref() == Ok("pap");
     s.preferences = ThemePreferences {
         density: match std::env::var("GALLERY_DENSITY").as_deref() {
             Ok("compact") => Density::Compact,

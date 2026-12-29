@@ -35,6 +35,8 @@ pub(super) struct Fixture {
     pub(super) components_story: bool,
     pub(super) notice_story: bool,
     pub(super) badge_story: bool,
+    pub(super) empty_story: bool,
+    pub(super) empty_pap: bool,
 }
 impl Fixture {
     pub(super) fn new(
@@ -64,6 +66,8 @@ impl Fixture {
             components_story: false,
             notice_story: false,
             badge_story: false,
+            empty_story: false,
+            empty_pap: false,
         }
     }
 }

@@ -11,6 +11,14 @@ use crate::theme::theme_spec;
 pub(super) fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
     let k = rune_components::view_theme_kit(theme_spec(s).into(), s.preferences, cx)
         .expect("validated reference product theme");
+    if s.empty_story {
+        return col()
+            .w_full()
+            .padding(16.)
+            .fill(k.c.page)
+            .child(crate::empty_state::empty_gallery(s, &k))
+            .lang(s.locale.tag());
+    }
     if s.badge_story {
         return col()
             .w_full()

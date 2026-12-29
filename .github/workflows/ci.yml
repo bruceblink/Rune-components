@@ -68,6 +68,7 @@ jobs:
           python scripts/run_theme_visual.py "$binary" 2>&1 | tee evidence/theme-visual-verification.log
           python scripts/run_notice_visual.py "$binary" 2>&1 | tee evidence/notice-visual-verification.log
           python scripts/run_status_badge_visual.py "$binary" 2>&1 | tee evidence/status-badge-visual-verification.log
+          python scripts/run_empty_state_visual.py "$binary" 2>&1 | tee evidence/empty-state-visual-verification.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

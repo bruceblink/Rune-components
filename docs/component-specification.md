@@ -34,6 +34,12 @@
 
 根导出提供 `notice` 和 `notice_with_locale`。宿主传入已翻译的可见文案、稳定 key、明确的 `NoticeState` 和 `Kit`。key 或 message 为空白时分别返回 `NoticeError::BlankKey` 和 `NoticeError::BlankMessage`。`Static` 映射为 `note`，`Polite` 映射为 `status`，`Assertive` 映射为 `alert`。Offline 使用中性色，因为消费者尚未批准独立离线色板。组件不保存消息、不安排更新，不包含队列、计时器、重试或 I/O。
 
+## EmptyState
+
+`empty_state(key, title, description, kit)` 显示静态空列表提示。`description` 是可选的已翻译说明。`empty_state_with_locale` 在 `kit` 前接收 `Locale`，默认入口使用英语语言标记。key、标题和已提供的说明不得为空白，否则分别返回 `EmptyStateError::BlankKey`、`BlankTitle` 或 `BlankDescription`。
+
+组件使用 Kit 的文字样式和颜色。标题与说明可在窄屏换行，并保留完整文字。辅助树只提供一个 `note`，其名称按标题、说明的顺序用换行分隔。组件不接受点击，不获取焦点，也不自动播报。宿主决定列表是否为空、何时显示提示，以及如何显示加载、错误和无权限状态。按钮和其他操作由宿主放在提示外部。详见 [G4.4 空列表提示记录](g44-empty-state.md)。
+
 ## 主题与系统偏好
 
 `SemanticTheme` 使用产品提供的基础色和语义色。校验以 `ThemeError::Geometry` 或 `ThemeError::Contrast` 报告不合格尺寸或颜色组合。所检查的正文、次要文字和 accent 前景组合要求至少 4.5:1，对焦点、边框和 accent 的特定表面组合要求至少 3:1。计算基于不透明 sRGB 颜色。`sift_theme` 和 `roam_theme` 只为 Gallery 提供参考值，不代表消费者批准的品牌色板。`theme_kit`、`kit` 和参考主题入口保持兼容。主题偏好支持 `Reference`、`Compact`、`Comfortable` 密度，以及增大文字、提高对比度和减少动态效果。显式设置可增强系统可访问性，不能关闭系统偏好。增大文字至少为基础字号的 125%。Rune Kit Core 负责最终文字缩放和触控下限。
