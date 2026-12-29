@@ -1,4 +1,8 @@
 # Changelog
+## Unreleased
+- 检查根工作区及四个验证工程的 Rune Git 地址、完整提交和全平台锁来源。冻结候选继续使用原组件版本。
+- 可选 Rune 主题声明使用同一提交时，检查锁中的主题版本和来源。
+
 ## 0.1.0-rc.1 — development source pre-release candidate
 - Inherit the verified G2.2 Button, TextInput, Progress, semantic theme and locale contracts.
 - Establish an independent Git-pinned Rust Workspace, hosted three-platform checks, Gallery and a separate native-window smoke workflow.
