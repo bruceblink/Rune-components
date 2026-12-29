@@ -82,7 +82,7 @@ fn notice_gallery_has_static_and_live_roles_and_wraps() {
                 ProgressState::Unknown,
             );
             s.locale = locale;
-            s.notice_story = true;
+            s.story = crate::model::Story::Notice;
             s.preferences.larger_text = true;
             s.preferences.increased_contrast = true;
             let mut rt = Runtime::new(s, gallery_view, (320., 650.), Env::new(dark, 1.));

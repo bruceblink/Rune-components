@@ -15,6 +15,37 @@ pub(super) enum Consumer {
     Siftivra,
     RoamSend,
 }
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Story {
+    #[default]
+    Interactive,
+    Components,
+    Notice,
+    StatusBadge,
+    EmptyState,
+    #[cfg(feature = "opencode")]
+    OpenCode,
+}
+
+impl Story {
+    pub(super) fn from_name(name: &str) -> Self {
+        match name {
+            "components" => Self::Components,
+            "notice" => Self::Notice,
+            "status-badge" => Self::StatusBadge,
+            "empty-state" => Self::EmptyState,
+            #[cfg(feature = "opencode")]
+            "opencode" => Self::OpenCode,
+            #[cfg(not(feature = "opencode"))]
+            "opencode" => {
+                eprintln!("GALLERY_STORY=opencode requires --features opencode");
+                Self::Interactive
+            }
+            _ => Self::Interactive,
+        }
+    }
+}
 pub(super) struct Fixture {
     pub(super) consumer: Consumer,
     pub(super) variant: Variant,
@@ -32,10 +63,7 @@ pub(super) struct Fixture {
     pub(super) locale: Locale,
     pub(super) perf: Option<NativeWorkload>,
     pub(super) preferences: ThemePreferences,
-    pub(super) components_story: bool,
-    pub(super) notice_story: bool,
-    pub(super) badge_story: bool,
-    pub(super) empty_story: bool,
+    pub(super) story: Story,
     pub(super) empty_pap: bool,
 }
 impl Fixture {
@@ -63,10 +91,7 @@ impl Fixture {
             locale: Locale::En,
             perf: None,
             preferences: ThemePreferences::default(),
-            components_story: false,
-            notice_story: false,
-            badge_story: false,
-            empty_story: false,
+            story: Story::Interactive,
             empty_pap: false,
         }
     }

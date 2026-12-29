@@ -17,7 +17,7 @@ fn status_badges_are_static_noninteractive_and_labelled_in_gallery() {
                 ProgressState::Unknown,
             );
             s.locale = locale;
-            s.badge_story = true;
+            s.story = crate::model::Story::StatusBadge;
             s.preferences.larger_text = true;
             s.preferences.increased_contrast = true;
             let mut rt = Runtime::new(s, gallery_view, (320., 650.), Env::new(dark, 1.));

@@ -10,7 +10,9 @@ rune.workspace = true
 rune-kit-core.workspace = true
 rune-components.workspace = true
 rune-component-contracts.workspace = true
+rune-theme-opencode = { workspace = true, optional = true }
 
 [features]
 visual = ["rune/headless", "rune/png", "rune/cpu-boot", "rune/embedded-fonts", "rune/tooling"]
 native-perf = ["rune/frame-profile"]
+opencode = ["dep:rune-theme-opencode", "rune/icons"]

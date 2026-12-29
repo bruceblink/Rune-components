@@ -5,7 +5,7 @@ use rune_component_contracts::{
 };
 
 use crate::component_view::view;
-use crate::model::{Consumer, Fixture, INPUT_SAMPLE_TEXT, Variant};
+use crate::model::{Consumer, Fixture, INPUT_SAMPLE_TEXT, Story, Variant};
 use crate::runtime::NativeWorkload;
 
 fn probe(c: Consumer, v: Variant, dark: bool, mode: EditMode, progress: ProgressState, width: f32) {
@@ -107,13 +107,15 @@ pub(super) fn suite() {
     }
 }
 pub(super) fn init() -> Fixture {
-    let consumer = if std::env::var("GALLERY_PRODUCT").as_deref() == Ok("roam") {
+    let story = Story::from_name(&std::env::var("GALLERY_STORY").unwrap_or_default());
+    let product = std::env::var("GALLERY_PRODUCT").unwrap_or_default();
+    let consumer = if product == "roam" {
         Consumer::RoamSend
     } else {
         Consumer::Siftivra
     };
     let dark = std::env::var("GALLERY_THEME").as_deref() != Ok("light");
-    let progress = if matches!(consumer, Consumer::RoamSend) {
+    let progress = if matches!(consumer, Consumer::RoamSend) || story_is_opencode(story) {
         ProgressState::Measured {
             done: 50,
             total: 100,
@@ -179,11 +181,8 @@ pub(super) fn init() -> Fixture {
             eprintln!("GALLERY_PERF_HZ must be 10 or 60");
         }
     }
-    s.components_story = std::env::var("GALLERY_STORY").as_deref() == Ok("components");
-    s.notice_story = std::env::var("GALLERY_STORY").as_deref() == Ok("notice");
-    s.badge_story = std::env::var("GALLERY_STORY").as_deref() == Ok("status-badge");
-    s.empty_story = std::env::var("GALLERY_STORY").as_deref() == Ok("empty-state");
-    s.empty_pap = std::env::var("GALLERY_PRODUCT").as_deref() == Ok("pap");
+    s.story = story;
+    s.empty_pap = product == "pap";
     s.preferences = ThemePreferences {
         density: match std::env::var("GALLERY_DENSITY").as_deref() {
             Ok("compact") => Density::Compact,
@@ -195,4 +194,13 @@ pub(super) fn init() -> Fixture {
         reduced_motion: std::env::var("GALLERY_REDUCED_MOTION").as_deref() == Ok("1"),
     };
     s
+}
+
+fn story_is_opencode(story: Story) -> bool {
+    #[cfg(feature = "opencode")]
+    if story == Story::OpenCode {
+        return true;
+    }
+    let _ = story;
+    false
 }

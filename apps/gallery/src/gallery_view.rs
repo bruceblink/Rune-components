@@ -3,15 +3,19 @@ use rune_component_contracts::{Density, EditMode, Intent, Locale, ProgressState}
 use rune_kit_core::Button;
 
 use crate::component_view::component_view;
-use crate::model::{Consumer, Fixture, Variant, local};
+use crate::model::{Consumer, Fixture, Story, Variant, local};
 use crate::notice::notice_gallery;
 use crate::status_badge::badge_gallery;
 use crate::theme::theme_spec;
 
 pub(super) fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
+    #[cfg(feature = "opencode")]
+    if s.story == Story::OpenCode {
+        return crate::opencode::view(s, cx);
+    }
     let k = rune_components::view_theme_kit(theme_spec(s).into(), s.preferences, cx)
         .expect("validated reference product theme");
-    if s.empty_story {
+    if s.story == Story::EmptyState {
         return col()
             .w_full()
             .padding(16.)
@@ -19,7 +23,7 @@ pub(super) fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
             .child(crate::empty_state::empty_gallery(s, &k))
             .lang(s.locale.tag());
     }
-    if s.badge_story {
+    if s.story == Story::StatusBadge {
         return col()
             .w_full()
             .padding(16.)
@@ -27,10 +31,10 @@ pub(super) fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
             .child(badge_gallery(s, &k))
             .lang(s.locale.tag());
     }
-    if s.notice_story {
+    if s.story == Story::Notice {
         return notice_story_view(s, &k);
     }
-    if s.perf.is_some() || s.components_story {
+    if s.perf.is_some() || s.story == Story::Components {
         return components_story_view(s, &k);
     }
     interactive_story_view(s, &k)
@@ -399,7 +403,7 @@ fn cycle_input_mode(s: &mut Fixture) {
     };
 }
 
-fn cycle_progress(s: &mut Fixture) {
+pub(super) fn cycle_progress(s: &mut Fixture) {
     s.progress = match s.progress {
         ProgressState::Measured { .. } if s.progress.is_fully_measured() => ProgressState::Verified,
         ProgressState::Unknown => ProgressState::Measured {

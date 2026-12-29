@@ -7,7 +7,7 @@
 | 候选 | 来源与实测范围 | 结论 |
 | --- | --- | --- |
 | A | [Rune `080b6271e3f0d3e15b2d7c0a718265217a6a8084`](https://github.com/anomalyco/rune/tree/080b6271e3f0d3e15b2d7c0a718265217a6a8084)，URL 为 `https://github.com/anomalyco/rune.git`。根工作区和四个 `integration` 工程中的 Rune 与 Rune Kit Core 使用同一提交。macOS ARM64、Rust 1.99.1 下，44 项 Rust 测试、60 项 Python 测试、112 个 CPU 视觉场景通过。固定旧产品探针分别通过 32/32 和 4/4。 | 保留 A。新产品快照的隔离验证见下文。 |
-| 7bc69618 | [Rune `7bc69618bff491f039cac3c5cf192943996d7526`](https://github.com/anomalyco/rune/tree/7bc69618bff491f039cac3c5cf192943996d7526) 比 A 多 894 个提交。先在预发行基线 `df45f40` 通过 41/41 项测试和严格 Clippy。随后使用 `a9e0f91` 的完整组件、状态约定库和 Gallery 源码复验，44/44 项测试、严格 Clippy、Gallery 构建和 112/112 个 CPU 场景通过。 | 组件工程验证通过。尚未运行三个产品，暂不采用该版本。 |
+| 7bc69618 | [Rune `7bc69618bff491f039cac3c5cf192943996d7526`](https://github.com/anomalyco/rune/tree/7bc69618bff491f039cac3c5cf192943996d7526) 比 A 多 894 个提交。先在预发行基线 `df45f402049d00b9c6baaa0b568e03cffdf6d947` 通过 41/41 项测试和严格 Clippy。随后使用 `a9e0f91` 的完整组件、状态约定库和 Gallery 源码复验，44/44 项测试、严格 Clippy、Gallery 构建和 112/112 个 CPU 场景通过。 | 组件工程验证通过。尚未运行三个产品，暂不采用该版本。 |
 
 7bc69618 的检查使用下列命令。当前源码复验可与 G4.4 的组件测试范围直接比较。此前 [G4.3.1 和 G4.3.2](g431-triad-version-audit.md) 中的 B 指较早的 `32ca207`，其历史结果保持有效。
 
@@ -28,8 +28,8 @@ A 和 7bc69618 均使用 macOS ARM64、Rust 1.99.1。优先选择 A，因为 A �
 | 产品与提交 | 实际依赖 |
 | --- | --- |
 | [Siftivra `5652b8a`](https://github.com/bruceblink/Siftivra/commit/5652b8a2f8d32e465c2df9a2de6729f4edad37a0) | 桌面清单使用 `https://github.com/anomalyco/rune` 和 `32ca207562f0f043d00773373f914f389ac7dc34`，使用默认功能。锁中没有 Rune Kit Core 或组件。 |
-| [RoamSend `3ddec55`](https://github.com/bruceblink/roamsend/commit/3ddec55a330025e004b01b6aaec3db0bd581dc13) | R0 探针的 Rune 和 Rune Kit Core 固定 A。组件与状态约定库固定 `df45f40`，版本为 `0.1.0-rc.1`。 |
-| [PAP `800468c`](https://github.com/bruceblink/personal-agent-platform/commit/800468c8715e0cf41c09535ec98976b618cf0d89) | DU0 的 Rune、Rune Kit Core 和 `rune-theme-opencode` 固定 A。PAP 使用该提交中的主题图标，其他产品样式由 PAP 维护。组件固定 `76f0328`，版本为 `0.1.0`。 |
+| [RoamSend `3ddec55`](https://github.com/bruceblink/roamsend/commit/3ddec55a330025e004b01b6aaec3db0bd581dc13) | R0 探针的 Rune 和 Rune Kit Core 固定 A。组件与状态约定库固定 `df45f402049d00b9c6baaa0b568e03cffdf6d947`，版本为 `0.1.0-rc.1`。 |
+| [PAP `800468c`](https://github.com/bruceblink/personal-agent-platform/commit/800468c8715e0cf41c09535ec98976b618cf0d89) | DU0 的 Rune、Rune Kit Core 和 `rune-theme-opencode` 固定 A。PAP 使用该提交中的主题图标，其他产品样式由 PAP 维护。组件固定 `76f03286c2d715700f2954274367765aee7808b2`，版本为 `0.1.0`。 |
 
 三份原始 `Cargo.lock` 的 SHA-256 依次为
 

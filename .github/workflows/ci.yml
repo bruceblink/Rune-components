@@ -69,6 +69,15 @@ jobs:
           python scripts/run_notice_visual.py "$binary" 2>&1 | tee evidence/notice-visual-verification.log
           python scripts/run_status_badge_visual.py "$binary" 2>&1 | tee evidence/status-badge-visual-verification.log
           python scripts/run_empty_state_visual.py "$binary" 2>&1 | tee evidence/empty-state-visual-verification.log
+      - name: Optional OpenCode Gallery
+        run: |
+          set -o pipefail
+          cargo clippy --locked -p rune-components-gallery --all-targets --features visual,opencode --no-deps -- -D warnings
+          cargo test --locked -p rune-components-gallery --features visual,opencode -- --test-threads=1
+          cargo build --locked -p rune-components-gallery --features visual,opencode
+          binary=target/debug/rune-components-gallery
+          if [[ "$RUNNER_OS" == Windows ]]; then binary="$binary.exe"; fi
+          python scripts/run_opencode_visual.py "$binary" 2>&1 | tee evidence/opencode-visual-verification.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

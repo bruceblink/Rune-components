@@ -5,6 +5,8 @@ mod gallery_view;
 mod model;
 mod native_window;
 mod notice;
+#[cfg(feature = "opencode")]
+mod opencode;
 mod runtime;
 mod scenarios;
 mod status_badge;
@@ -16,6 +18,8 @@ mod tests_core;
 mod tests_empty_state;
 #[cfg(test)]
 mod tests_notice;
+#[cfg(all(test, feature = "opencode"))]
+mod tests_opencode;
 #[cfg(test)]
 mod tests_progress;
 #[cfg(test)]

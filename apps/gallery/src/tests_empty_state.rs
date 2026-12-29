@@ -37,7 +37,7 @@ fn empty_state_exposes_one_static_note_for_each_item() {
                     ProgressState::Unknown,
                 );
                 s.locale = locale;
-                s.empty_story = true;
+                s.story = crate::model::Story::EmptyState;
                 s.empty_pap = pap;
                 s.preferences.larger_text = true;
                 s.preferences.increased_contrast = true;
