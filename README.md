@@ -6,13 +6,15 @@ A Rust component library built on Rune and Rune Kit Core, with explicit state co
 The `v0.1.0-rc.1` tag identifies the earlier development source prerelease at `df45f40`. Subsequent development source includes EmptyState and the optional OpenCode Gallery preview. The tag and consumer pins remain unchanged.
 
 ## Build and run
-Use Rust 1.101.0 for this repository's builds and tests (`rust-toolchain.toml`). The Cargo `rust-version` remains 1.99.1 as the minimum compatibility declaration. This toolchain pin applies only to this repository. Cargo fetches Rune at the exact Git revision in Cargo.toml and Cargo.lock. No sibling Rune checkout is required.
+Use Rust 1.101.0 for this repository's full development CI (`rust-toolchain.toml`). Rust Edition 2024 remains unchanged. The Cargo `rust-version` stays at 1.99.1, verified by an independent Linux minimum supported Rust version (MSRV) gate. This toolchain pin applies only to this repository. Cargo fetches Rune at the exact Git revision in Cargo.toml and Cargo.lock. No sibling Rune checkout is required.
 ```sh
 cargo test --locked --workspace --features rune-components-gallery/visual
 cargo clippy --locked --workspace --all-targets --features rune-components-gallery/visual --no-deps -- -D warnings
 python scripts/verify_baseline.py
 cargo run --locked -p rune-components-gallery --features visual -- --native
 ```
+The independent MSRV gate uses Rust 1.99.1, checks frozen dependencies, runs contract tests, and type-checks the components and Gallery feature combinations. It does not replace full three-platform development checks or native-device acceptance. See [acceptance standard](docs/acceptance-standard.md) for the precise commands.
+
 Headless screenshot reference (Python 3.11+, Pillow):
 ```sh
 cargo build --locked -p rune-components-gallery --features visual

@@ -16,6 +16,8 @@ import zlib
 import tarfile
 import tomllib
 
+from verify_baseline import toolchain_pins
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO = "bruceblink/rune-components"
 PLATFORMS = ("ubuntu-latest", "macos-latest", "windows-latest")
@@ -24,6 +26,12 @@ STEPS = (
     "Contract and headless runtime tests",
     "Native Gallery build (not an OS-window acceptance)", "Reference visual evidence",
     "Run actions/upload-artifact@v4",
+)
+MSRV_JOB = "MSRV checks (ubuntu-latest)"
+MSRV_STEPS = (
+    "MSRV toolchain", "MSRV dependency gate", "MSRV contract tests",
+    "MSRV component check", "MSRV visual check", "MSRV OpenCode check",
+    "MSRV native-perf check", "Run actions/upload-artifact@v4",
 )
 
 
@@ -42,10 +50,10 @@ def verify_ci(commit, run, jobs):
         commit, "main", "push", "completed", "success", "CI", REPO, ".github/workflows/ci.yml"
     ):
         raise ValueError("expected completed successful CI push on exact remote main commit")
-    expected = {f"Desktop checks ({name})" for name in PLATFORMS}
+    expected = {f"Desktop checks ({name})" for name in PLATFORMS} | {MSRV_JOB}
     entries = jobs.get("jobs", [])
     if len(entries) != len(expected) or {job.get("name") for job in entries} != expected:
-        raise ValueError("expected exactly three desktop CI jobs")
+        raise ValueError("expected exactly three desktop CI jobs and one MSRV job")
     for job in entries:
         if (job.get("run_id"), job.get("head_sha"), job.get("status"),
             job.get("conclusion"), job.get("run_attempt")) != (
@@ -53,12 +61,14 @@ def verify_ci(commit, run, jobs):
         ):
             raise ValueError(f"{job['name']}: wrong CI identity or result")
         steps = {step.get("name"): step.get("conclusion") for step in job.get("steps", [])}
-        if any(steps.get(name) != "success" for name in STEPS):
+        required = MSRV_STEPS if job["name"] == MSRV_JOB else STEPS
+        if any(steps.get(name) != "success" for name in required):
             raise ValueError(f"{job['name']}: mandatory step missing or not successful")
     return {job["name"]: job["id"] for job in entries}
 
 
 def verify_policy(policy):
+    toolchain_pins(policy)
     version = policy.get("rune_components_version", "")
     expected_tag = "v" + version
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*", version):
@@ -98,6 +108,10 @@ def generate(commit, run, jobs, out):
                 version, False, "GPL-3.0-or-later"
             ):
                 raise ValueError(f"{path}: version, registry policy or license mismatch")
+            if (package.get("edition"), package.get("rust-version")) != (
+                "2024", policy["minimum_supported_rust_version"]
+            ):
+                raise ValueError(f"{path}: Edition or MSRV mismatch")
     lock = tomllib.loads(git("show", f"{commit}:Cargo.lock").decode())
     expected_rune = f"git+{policy['rune_git_url']}?rev={policy['rune_commit']}#{policy['rune_commit']}"
     for name in ("rune", "rune-kit-core"):
@@ -141,7 +155,9 @@ def generate(commit, run, jobs, out):
         "repository": REPO, "tag": tag, "component_version": version,
         "source_commit": commit, "source_tree": git("rev-parse", f"{commit}^{{tree}}").decode().strip(),
         "rune_commit": policy["rune_commit"], "rune_git_url": policy["rune_git_url"],
-        "toolchain": policy["tested_rust_toolchain"], "license": "GPL-3.0-or-later",
+        "toolchain": policy["tested_rust_toolchain"],
+        "minimum_supported_rust_version": policy["minimum_supported_rust_version"],
+        "license": "GPL-3.0-or-later",
         "source_files_sha256": hashes,
         "source_archive": {"name": name, "sha256": sha256(archive), "bytes": len(archive),
                            "tracked_files": len(files), "compression_level": 9,

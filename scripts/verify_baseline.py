@@ -155,17 +155,44 @@ def metadata(root, target, offline):
     return json.loads(subprocess.check_output(cmd, cwd=root, text=True))
 
 
-def validate_toolchain(policy):
-    pin = policy["tested_rust_toolchain"]
-    if not isinstance(pin, str) or not re.fullmatch(r"\d+\.\d+\.\d+", pin):
-        raise ValueError("toolchain policy must specify an exact stable version")
+def toolchain_pins(policy):
+    dev = policy.get("tested_rust_toolchain")
+    msrv = policy.get("minimum_supported_rust_version")
+    for pin in (dev, msrv):
+        if not isinstance(pin, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", pin):
+            raise ValueError("toolchain policy must specify exact stable development and minimum versions")
+    if tuple(map(int, msrv.split("."))) > tuple(map(int, dev.split("."))):
+        raise ValueError("minimum toolchain exceeds development toolchain")
+    return dev, msrv
+
+
+def validate_rust_declarations(policy):
+    _, msrv = toolchain_pins(policy)
+    workspace = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]
+    if workspace.get("resolver") != "3":
+        raise ValueError("expected workspace resolver 3 for Rust Edition 2024")
+    # Historical candidates remain immutable and retain their original declarations.
+    members = [*(ROOT / member for member in workspace["members"]),
+               ROOT / "integration/siftivra", ROOT / "integration/roamsend"]
+    for directory in members:
+        package = tomllib.loads((directory / "Cargo.toml").read_text())["package"]
+        if package.get("edition") != "2024" or package.get("rust-version") != msrv:
+            raise ValueError(f"{directory.relative_to(ROOT)}: expected edition 2024 and MSRV {msrv}")
+
+
+def validate_toolchain(policy, *, msrv=False):
+    dev, minimum = toolchain_pins(policy)
     toolchain = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())
-    if toolchain["toolchain"]["channel"] != pin:
-        raise ValueError("toolchain declaration differs from policy")
+    if toolchain["toolchain"]["channel"] != dev:
+        raise ValueError("development toolchain declaration differs from policy")
+    pin = minimum if msrv else dev
     version = subprocess.check_output(["rustc", "-vV"], cwd=ROOT, text=True)
     releases = [line.removeprefix("release: ") for line in version.splitlines() if line.startswith("release: ")]
     if releases != [pin]:
         raise ValueError(f"rustc release differs from toolchain policy {pin}")
+    cargo = subprocess.check_output(["cargo", "-V"], cwd=ROOT, text=True).split()
+    if len(cargo) < 2 or cargo[:2] != ["cargo", pin]:
+        raise ValueError(f"cargo release differs from toolchain policy {pin}")
     return version
 
 
@@ -174,11 +201,15 @@ def main():
     parser.add_argument("--target")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--consumers", action="store_true")
+    parser.add_argument("--msrv", action="store_true",
+                        help="require the exact minimum toolchain instead of the development toolchain")
     args = parser.parse_args()
     policy = json.loads((ROOT / "compatibility-policy.json").read_text())
     candidate = json.loads((ROOT / "integration/candidate-policy.json").read_text())
     validate_workspaces(policy, candidate)
-    version = validate_toolchain(policy)
+    validate_rust_declarations(policy)
+    version = validate_toolchain(policy, msrv=args.msrv)
+    print(f"PASS: {'MSRV' if args.msrv else 'development'} toolchain and Edition 2024 declarations")
     if not args.target:
         args.target = next(x.split(": ", 1)[1] for x in version.splitlines() if x.startswith("host: "))
     result = validate_graph(metadata(ROOT, args.target, args.offline), policy)

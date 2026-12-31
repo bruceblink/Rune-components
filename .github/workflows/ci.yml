@@ -84,3 +84,47 @@ jobs:
           name: desktop-evidence-${{ matrix.os }}
           path: evidence/
           if-no-files-found: warn
+  msrv:
+    name: MSRV checks (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: "1.99.1"
+      CARGO_TARGET_DIR: target/msrv
+    defaults:
+      run:
+        shell: bash --noprofile --norc -eo pipefail {0}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libvulkan1 mesa-vulkan-drivers fonts-noto-cjk
+      - name: MSRV toolchain
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          mkdir -p evidence
+          rustc -Vv | tee evidence/msrv-toolchain.log
+          cargo -V | tee -a evidence/msrv-toolchain.log
+      - name: MSRV dependency gate
+        run: |
+          python scripts/verify_baseline.py --msrv 2>&1 | tee evidence/msrv-version-gate.log
+          python scripts/check_candidate_locks.py
+      - name: MSRV contract tests
+        run: cargo test --locked -p rune-component-contracts -- --test-threads=1 2>&1 | tee evidence/msrv-contract-tests.log
+      - name: MSRV component check
+        run: cargo check --locked -p rune-components --all-targets 2>&1 | tee evidence/msrv-components.log
+      - name: MSRV visual check
+        run: cargo check --locked --workspace --all-targets --features rune-components-gallery/visual 2>&1 | tee evidence/msrv-visual.log
+      - name: MSRV OpenCode check
+        run: cargo check --locked -p rune-components-gallery --all-targets --features visual,opencode 2>&1 | tee evidence/msrv-opencode.log
+      - name: MSRV native-perf check
+        run: cargo check --locked -p rune-components-gallery --features visual,native-perf 2>&1 | tee evidence/msrv-native-perf.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: msrv-evidence-ubuntu-latest
+          path: evidence/
+          if-no-files-found: warn

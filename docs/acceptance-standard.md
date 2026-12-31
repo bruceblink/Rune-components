@@ -27,6 +27,28 @@ python -m unittest discover -s scripts -p 'test_*.py'
 
 G4.1 还必须核对 G3.3 候选锁、两个固定产品源码快照和各自的探针结果；验证 Notice 稳定 key、显式 `Static`/`Polite`/`Assertive` 策略，以及额外 16 个 CPU 演示场景。当前消费者源码变更后，先更新来源快照和探针，再报告通过。
 
+## 独立最低支持 Rust 版本门禁
+
+每次 PR 和 main push 在独立 Ubuntu job 执行以下命令。开发工具链和三平台完整检查保持不变。使用单独的 target 目录，禁止修改锁文件或忽略 rust-version。
+
+```sh
+rustup toolchain install 1.99.1 --profile minimal
+export CARGO_TARGET_DIR=target/msrv
+rustup run 1.99.1 rustc -Vv
+rustup run 1.99.1 cargo -V
+rustup run 1.99.1 python scripts/verify_baseline.py --msrv
+python scripts/check_candidate_locks.py
+cargo +1.99.1 test --locked -p rune-component-contracts -- --test-threads=1
+cargo +1.99.1 check --locked -p rune-components --all-targets
+cargo +1.99.1 check --locked --workspace --all-targets --features rune-components-gallery/visual
+cargo +1.99.1 check --locked -p rune-components-gallery --all-targets --features visual,opencode
+cargo +1.99.1 check --locked -p rune-components-gallery --features visual,native-perf
+```
+
+该门禁只证明 Linux 的锁身份、合同测试及上述编译检查；不证明原生构建、窗口或物理设备通过。发布前或冻结依赖变化时，补充最低工具链的完整适用测试及目标平台检查，记录实际版本、源码和平台。预发行脚本要求准确 main push 的三个开发 CI job 和 MSRV job 全部成功。
+
+## CPU 视觉检查
+
 视觉检查使用下面的命令顺序。三组共验证 32 个本地化参考场景、32 个主题场景和 16 个 Notice 场景。
 
 ```sh

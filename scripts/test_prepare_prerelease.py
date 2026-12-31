@@ -1,6 +1,6 @@
 import copy
 import unittest
-from prepare_prerelease import PLATFORMS, REPO, STEPS, verify_ci, verify_policy
+from prepare_prerelease import MSRV_JOB, MSRV_STEPS, PLATFORMS, REPO, STEPS, verify_ci, verify_policy
 
 COMMIT = "a" * 40
 RUN = {
@@ -13,8 +13,13 @@ JOBS = {"jobs": [
      "head_sha": COMMIT, "status": "completed", "conclusion": "success",
      "steps": [{"name": step, "conclusion": "success"} for step in STEPS]}
     for i, name in enumerate(PLATFORMS, start=2)
+] + [
+    {"name": MSRV_JOB, "id": 5, "run_id": 1, "run_attempt": 2,
+     "head_sha": COMMIT, "status": "completed", "conclusion": "success",
+     "steps": [{"name": step, "conclusion": "success"} for step in MSRV_STEPS]}
 ]}
 POLICY = {
+    "tested_rust_toolchain": "1.101.0", "minimum_supported_rust_version": "1.99.1",
     "rune_components_version": "0.1.0-rc.1", "status": "development",
     "rune_commit": "b" * 40,
     "rune_components_release_status": "unreleased",
@@ -27,12 +32,12 @@ POLICY = {
 
 class Prerelease(unittest.TestCase):
     def test_exact_identity(self):
-        self.assertEqual(len(verify_ci(COMMIT, RUN, JOBS)), 3)
+        self.assertEqual(len(verify_ci(COMMIT, RUN, JOBS)), 4)
         self.assertEqual(verify_policy(POLICY), ("0.1.0-rc.1", "v0.1.0-rc.1"))
 
     def test_github_repository_casing(self):
         run = {**RUN, "repository": {"full_name": "bruceblink/Rune-components"}}
-        self.assertEqual(len(verify_ci(COMMIT, run, JOBS)), 3)
+        self.assertEqual(len(verify_ci(COMMIT, run, JOBS)), 4)
 
     def test_wrong_source(self):
         with self.assertRaises(ValueError):
@@ -49,6 +54,27 @@ class Prerelease(unittest.TestCase):
     def test_missing_platform(self):
         with self.assertRaises(ValueError):
             verify_ci(COMMIT, RUN, {"jobs": JOBS["jobs"][:2]})
+
+    def test_missing_msrv_job(self):
+        with self.assertRaisesRegex(ValueError, "MSRV"):
+            verify_ci(COMMIT, RUN, {"jobs": JOBS["jobs"][:-1]})
+
+    def test_msrv_job_requires_every_step(self):
+        for step in MSRV_STEPS:
+            with self.subTest(step=step):
+                jobs = copy.deepcopy(JOBS)
+                entries = jobs["jobs"][-1]["steps"]
+                for entry in entries:
+                    if entry["name"] == step:
+                        entry["conclusion"] = "skipped"
+                with self.assertRaisesRegex(ValueError, "MSRV"):
+                    verify_ci(COMMIT, RUN, jobs)
+
+    def test_msrv_policy_is_required(self):
+        policy = copy.deepcopy(POLICY)
+        del policy["minimum_supported_rust_version"]
+        with self.assertRaisesRegex(ValueError, "toolchain"):
+            verify_policy(policy)
 
     def test_cancelled_job(self):
         jobs = copy.deepcopy(JOBS)

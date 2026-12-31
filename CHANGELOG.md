@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- Add an independent Linux MSRV gate at Rust 1.99.1. Preserve Rust Edition 2024, Rust 1.101.0 full development CI, immutable dependencies and consumer pins. Require the MSRV job in prerelease CI evidence.
 - Pin this repository's build and test toolchain to Rust 1.101.0. Keep the minimum Cargo Rust version at 1.99.1 and the Rune revision unchanged.
 - Add an optional OpenCode Gallery preview with localized, interactive component examples and headless CPU checks.
 - G4.4: add static EmptyState with optional description, localized Gallery stories and headless CPU checks.
