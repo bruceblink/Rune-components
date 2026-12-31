@@ -1,10 +1,10 @@
 # Rune Components 设计与开发计划
 
-更新日期：2026-12-29
+更新日期：2026-12-31
 
 ## 当前开发工具链
 
-本库使用 Rust `1.101.0` 编译和测试。`rust-toolchain.toml` 固定该版本，Cargo 的 `rust-version` 保持 `1.99.1`，用于声明最低兼容版本。此调整仅适用于本库，Rune 与 Rune Kit Core 的提交保持不变。下文历史验收记录保留当时使用的版本。
+本库使用 Rust `1.101.0` 执行完整开发 CI，并增加 Rust `1.99.1` 独立 Linux MSRV 门禁，保持 Rust Edition 2024。`rust-toolchain.toml` 固定该版本，Cargo 的 `rust-version` 保持 `1.99.1`，用于声明最低兼容版本。此调整仅适用于本库，Rune 与 Rune Kit Core 的提交保持不变。下文历史验收记录保留当时使用的版本。
 
 **当前进度** G4.2 消费者源码和 Rune Kit Core API 对照已完成。固定上游 `IconButton` 通过合成 Runtime 表达 Siftivra action 和 RoamSend pressed toggle 行为，未发现需要新增的公共 API。当前 Siftivra `3a6e84c` 本地探针通过 `32/32`，RoamSend `a073c57` 通过 `4/4`。真实产品接入、组件库原生验收和正式发布仍未完成。
 

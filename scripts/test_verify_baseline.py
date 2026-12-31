@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import tomllib
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import verify_baseline as baseline
 
@@ -118,23 +118,60 @@ class BaselinePins(unittest.TestCase):
     def test_toolchain_pin_matches_policy_and_compiler(self):
         with tempfile.TemporaryDirectory() as temp:
             root = pathlib.Path(temp)
-            pin = self.policy["tested_rust_toolchain"]
+            dev = self.policy["tested_rust_toolchain"]
+            msrv = self.policy["minimum_supported_rust_version"]
             toolchain = root / "rust-toolchain.toml"
-            toolchain.write_text(f'[toolchain]\nchannel = "{pin}"\n')
-            with patch.object(baseline, "ROOT", root), patch.object(
-                baseline.subprocess, "check_output", return_value=f"release: {pin}\nhost: test-host\n"
-            ) as rustc:
-                baseline.validate_toolchain(self.policy)
-                rustc.assert_called_once_with(["rustc", "-vV"], cwd=root, text=True)
-                toolchain.write_text('[toolchain]\nchannel = "stable"\n')
-                with self.assertRaisesRegex(ValueError, "toolchain"):
-                    baseline.validate_toolchain(self.policy)
-                toolchain.write_text(f'[toolchain]\nchannel = "{pin}"\n')
-                with patch.object(baseline.subprocess, "check_output", return_value="release: 0.0.0\n"):
-                    with self.assertRaisesRegex(ValueError, "rustc"):
-                        baseline.validate_toolchain(self.policy)
-                with self.assertRaisesRegex(ValueError, "toolchain"):
-                    baseline.validate_toolchain({**self.policy, "tested_rust_toolchain": "stable"})
+            toolchain.write_text(f'[toolchain]\nchannel = "{dev}"\n')
+            with patch.object(baseline, "ROOT", root):
+                for minimum, pin in ((False, dev), (True, msrv)):
+                    with self.subTest(msrv=minimum), patch.object(
+                        baseline.subprocess, "check_output",
+                        side_effect=[f"release: {pin}\nhost: test-host\n", f"cargo {pin} (test)\n"],
+                    ) as runner:
+                        baseline.validate_toolchain(self.policy, msrv=minimum)
+                        self.assertEqual(runner.call_args_list, [
+                            call(["rustc", "-vV"], cwd=root, text=True),
+                            call(["cargo", "-V"], cwd=root, text=True),
+                        ])
+                for minimum, wrong in ((False, msrv), (True, dev)):
+                    with self.subTest(msrv=minimum), patch.object(
+                        baseline.subprocess, "check_output", return_value=f"release: {wrong}\n"
+                    ):
+                        with self.assertRaisesRegex(ValueError, "rustc"):
+                            baseline.validate_toolchain(self.policy, msrv=minimum)
+                with patch.object(baseline.subprocess, "check_output",
+                                  side_effect=[f"release: {msrv}\n", f"cargo {dev} (test)\n"]):
+                    with self.assertRaisesRegex(ValueError, "cargo"):
+                        baseline.validate_toolchain(self.policy, msrv=True)
+                for bad_policy in (
+                    {**self.policy, "tested_rust_toolchain": "stable"},
+                    {**self.policy, "minimum_supported_rust_version": "1.99"},
+                    {**self.policy, "minimum_supported_rust_version": "1.102.0"},
+                ):
+                    with self.assertRaisesRegex(ValueError, "toolchain"):
+                        baseline.validate_toolchain(bad_policy)
+                # Selecting the minimum compiler must never change the checked-in dev pin.
+                toolchain.write_text(f'[toolchain]\nchannel = "{msrv}"\n')
+                with self.assertRaisesRegex(ValueError, "toolchain declaration"):
+                    baseline.validate_toolchain(self.policy, msrv=True)
+
+    def test_rust_declarations_match_policy(self):
+        baseline.validate_rust_declarations(self.policy)
+        with self.assertRaisesRegex(ValueError, "MSRV"):
+            baseline.validate_rust_declarations({
+                **self.policy, "minimum_supported_rust_version": "1.98.0"
+            })
+
+    def test_msrv_preserves_frozen_lock_validation_before_metadata(self):
+        with patch.object(baseline, "validate_workspaces",
+                          side_effect=ValueError("frozen lock mismatch")), patch.object(
+            baseline, "validate_toolchain"
+        ) as toolchain, patch.object(baseline, "metadata") as metadata:
+            with patch("sys.argv", ["verify_baseline.py", "--msrv"]):
+                with self.assertRaisesRegex(ValueError, "frozen lock mismatch"):
+                    baseline.main()
+            toolchain.assert_not_called()
+            metadata.assert_not_called()
 
     def test_lock_rejects_other_platform_source(self):
         self.lock["package"].append({

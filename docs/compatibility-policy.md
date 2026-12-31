@@ -10,8 +10,14 @@
 - 候选锁只记录开发候选，不是生产锁，也不能证明产品已经完成真实接入。
 - `verify_baseline.py` 默认检查根工作区和四个验证工程的 Rune 与 Rune Kit Core Git 地址、完整提交及原始 Cargo.lock 中的全平台 Rune 包来源。脚本拒绝重复包和不同来源。可选主题声明存在时，脚本也检查其锁定版本和来源。未声明主题时不要求锁中包含主题。
 - 本地验证工程使用当前组件版本。冻结候选使用 `integration/candidate-policy.json` 中的历史版本和提交。脚本继续检查当前平台的 Cargo 依赖图，并核对工具链声明、策略版本和实际 `rustc` 版本。记录目标平台。
-- 本库固定 Rust `1.101.0` 编译和测试。Cargo `rust-version` 保持 `1.99.1`，声明最低兼容版本。此设置不改变产品工具链或 Rune 提交。
+- 本库的完整开发 CI 固定 Rust `1.101.0`（`tested_rust_toolchain`）。独立 Linux MSRV 门禁固定 Rust `1.99.1`（`minimum_supported_rust_version`），保持 Cargo `rust-version` 和 Edition 2024 不变。脚本默认要求开发工具链，显式 `--msrv` 才要求最低工具链；两种模式均核验实际 rustc、Cargo、当前组件及本地探针声明、五份原始锁与当前平台依赖图。历史候选不因最低版本调整而改写。此设置不改变产品工具链或 Rune 提交。
 - `v0.1.0-rc.1` 已在 `df45f402049d00b9c6baaa0b568e03cffdf6d947` 预发行。后续 main 提交不属于该发行物。开发策略和冻结候选不因预发行自动改变。
+
+## 最低支持版本与验收边界
+
+Rust 2024 Edition 的语言起始版本为 Rust 1.85.0，不等于冻结上游依赖的最低支持版本。2026-12-31 的隔离 Linux x86_64 双版本实验在基线 `55fce5b46922c9359bd40e1a4977c5cef86f55d5` 上验证 Rust 1.99.1、1.101.0 各 44 项工作区测试及 23 项 OpenCode Gallery 测试通过。固定上游 `rune-unicode` 在 Rust 1.85.0 下直接编译出现 11 项错误；纯合同 crate 的临时独立副本降低声明后通过 19 项测试，不构成整个组件库支持 1.85.0 的依据。本次不更改任何 Cargo 最低版本声明。
+
+每次 PR 和 main push 运行独立 Linux MSRV 门禁：合同测试、组件类型检查、Gallery visual、visual/opencode 和 visual/native-perf 类型检查。不重复三平台完整 CI 的 lint、CPU 视觉和设备验收。发布前、冻结依赖变化或支持下限调整时，在最低工具链下补充完整无头测试和适用平台验收。现有 Linux 测试不能证明 Rust 1.99.1 在所有 ARM64 优化配置中无编译器问题；上游记录了部分配置的错误编译风险。任何 MSRV 提升须有独立证据和三消费者影响评估。
 
 ## 检查顺序
 
