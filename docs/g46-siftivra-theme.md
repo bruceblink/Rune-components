@@ -1,0 +1,38 @@
+# G4.6 Siftivra 控件主题隔离验证
+
+日期：2027-01-02。继承 [G4.5 固定候选](g45-fixed-triad.md)。不修改三个产品仓库、主题或共享组件 API。
+
+## 输入与实验范围
+
+在 G4.5 的 Siftivra 隔离副本（源码 `00e10879dffdd18a512bcca1d285f04fca74e41f`、Rune A、组件 `b54c0303bf37f9b1d6757f75b2dfefc94a04cb5e`）增加一个测试模块。核查本机 Siftivra 当前主线 `7bce44e7fab84612b6a7395d25831551a48631de` 的两个主题源文件相对上述快照没有差异。本轮没有对新主线其他代码进行回归。
+
+使用产品自身的 ThemeTokens 和组件库自身的 SemanticTheme 验证器，比较三类真实边框角色。Rune Color 存储线性 RGB；SemanticTheme 需要不透明的 8 位 sRGB。探针先执行 sRGB 编码和舍入，不把浮点线性值直接乘 255。拒绝透明、非有限和超范围分量。颜色比较不是实际像素对比度。主题使用产品现有控制高度、半径和搜索输入实际正文字号，焦点宽度取搜索外框的 1pt，进度高度为非搜索用途的合成值。
+
+## 实际测量
+
+三种边框分别映射到同一个 SemanticPalette.border，其他颜色均取实际产品角色。
+
+- 浅色 separator：RGB 216,219,224，表面、画布和侧栏均 1.295:1，严格验证拒绝边框。
+- 浅色 control_border 与 necessary_control_border 相同：RGB 130,137,147，三个相邻表面均 3.293:1，边框通过，但 warning/surface 为 3.753:1，严格验证拒绝警告色。
+- 深色 separator 与 control_border 相同：RGB 48,50,57，表面 1.244:1，画布 1.402:1，侧栏 1.318:1，严格验证拒绝边框。
+- 深色 necessary_control_border：RGB 111,113,120，表面 3.266:1，画布 3.682:1，侧栏 3.460:1。严格主题校验和主题 Kit 构造均通过。
+
+浅色/深色的 text/surface 分别为 15.930:1 与 13.744:1；muted/surface 为 5.620:1 与 7.772:1；focus/surface 为 5.174:1 与 7.123:1；warning/surface 为 3.753:1 与 8.948:1。测量全部使用共享 contrast 函数。测试还记录 accent、danger、success 和 on-accent 的对比度。
+
+## 复验
+
+在 G4.5 已固定和生成锁的临时副本中执行。不得在产品真实工作树追加测试文件。以下命令的 COMPONENTS、CANDIDATE 路径分别指本仓库和隔离的 Siftivra apps/desktop。
+
+```sh
+cp "$COMPONENTS/integration/g46/theme_probe.rs" "$CANDIDATE/src/g46_theme.rs"
+printf '\n#[cfg(test)]\nmod g46_theme;\n' >> "$CANDIDATE/src/main.rs"
+cd "$CANDIDATE"
+cargo test --offline --locked g46_theme -- --nocapture
+cargo test --offline --locked
+```
+
+两项新增测试分别覆盖 256 个 sRGB 灰阶编码的精确回转（反例含透明、NaN、超范围），以及双主题六种边框映射、严格校验的准确错误原因、实际 Kit 构造及必要边框对三个相邻表面的对比度。macOS ARM64，Rust 1.101.0，后台执行。全量隔离候选回归 665 项通过、0 项失败、1 项忽略（外部合成样本测试），包含上述两项新增测试；保留 G4.5 原本的 663 项通过结果。
+
+## 决策
+
+保留原 Siftivra 主题；不要强行用一个共享 border 代替所有产品分隔线。必要边框可作为严格主题的候选输入，但浅色 warning 仍不满足共享主题作为文字颜色的 4.5:1 要求。该问题必须由产品明确警告文字与装饰色语义后修正，不放宽共享验证器。深色的完整主题构造通过不代表搜索界面接入成功：该界面仍以原始 control_border 为父容器边框，且有宿主负责的输入变化回调。下一切片优先比较现有搜索输入与共享 TextInput 的文字编辑、焦点、输入回调和布局，保留原始实现作为对照；原生输入法和视觉验收分别记录。不得据此切换任何产品依赖。
