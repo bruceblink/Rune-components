@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- 增加 Siftivra 固定候选的主题角色探针，记录三类边框和浅色警告文字对比度缺口，不修改任何产品色值或组件 API。
 - 记录三款产品按同一 Git 提交隔离验证的锁文件、特性与测试范围，未改动产品依赖或发行物。
 - 合并产品设计与开发排期，更新三产品依赖差异和原生验收条件。未变更依赖或发行物。
 - Add an independent Linux MSRV gate at Rust 1.99.1. Preserve Rust Edition 2024, Rust 1.101.0 full development CI, immutable dependencies and consumer pins. Require the MSRV job in prerelease CI evidence.
