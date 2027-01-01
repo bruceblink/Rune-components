@@ -36,3 +36,57 @@ assert_eq!(targets[0].1.language(), Some("en"));
 - 原始文本标签通过状态与切换检查，但节点语言是 None。此处仅说明缺少节点级语言，不能据此断言系统读屏失败。
 - 在副本中复用演示区 ThemeSpec 和共享 notice，沿用 history-status 键；失败为 Error，其他提示为 Info，均为 Polite。非空页标题不改。执行 `cargo test --offline --locked --features history rejected_snapshots_recover_to_an_explicit_empty_page`，语言及切换断言通过。再执行 `cargo test --offline --locked --features history`，库 36 项、宿主 11 项通过。
 - 不改变业务状态机、异步读取、产品依赖或公共接口。没有原生读屏和视觉等价结论，不能以此批准产品迁移。
+
+## G4.12 RoamSend 等值进度切换
+
+2027-01-02，macOS ARM64，Rust 1.101.0。复用 [G4.5 固定组合](g45-fixed-triad.md)中的 RoamSend `aad6d4188a848128d0745f945ca5c88514e8efaf` 隔离副本。原测试按顺序前进并重置；新增反例是已验证后直接换成进度达到总量、但尚未验证的任务。两者的进度数值相同，不能沿用原提示。
+
+复现：在副本的 `experiments/rune-r0/src/progress_fixture.rs` 的 tests 模块内加入以下测试，在该包执行 `cargo test --locked --offline progress_fixture::tests`。两项通过，另 23 项未选中。
+
+```rust
+#[test]
+fn replacement_at_full_count() {
+    for (locale, verified, waiting) in [
+        (Locale::En, "Verified", "Awaiting verification"),
+        (Locale::ZhHans, "已验证", "等待验证"),
+    ] {
+        let mut rt = Runtime::new(
+            State::with_progress_locale(locale),
+            view,
+            (560., 360.),
+            Env {
+                system_dark: true,
+                scale: 1.,
+            },
+        );
+        rt.frame(0.);
+        let mut key = None;
+        for (i, (stage, value)) in [
+            (Stage::Verified, verified),
+            (Stage::AwaitingVerification, waiting),
+            (Stage::Verified, verified),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            rt.update(|state, _| state.progress = stage);
+            rt.frame((i + 1) as f64 / 60.);
+            let tree = rt.accessibility_tree();
+            let mut nodes = tree
+                .nodes
+                .iter()
+                .filter(|(_, n)| n.author_id() == Some("probe-progress"));
+            let (id, node) = nodes.next().unwrap();
+            assert!(nodes.next().is_none());
+            assert_eq!(*key.get_or_insert(*id), *id);
+            assert_eq!(node.numeric_value(), Some(1.0));
+            assert_eq!(node.value(), Some(value));
+            assert_eq!(node.language(), Some(locale.tag()));
+        }
+    }
+}
+```
+
+两种语言下均只出现一个进度节点。节点标识和数值 1.0 不变，文本随宿主状态切换。这里验证的是合成状态，不是真实传输、回执校验或原生读屏。
+
+三方结论：RoamSend 可继续使用共享进度显示，验证结论仍由宿主提供。PAP 的空结果通知可复用，非空标题保留。Siftivra 的状态提示与搜索框分别处理；[搜索焦点](g47-search-compatibility.md)和[浅色警告文字对比度](g46-siftivra-theme.md)仍有差异。不得据此统一替换所有控件。
