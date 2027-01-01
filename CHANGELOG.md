@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- 增补 PAP 历史空页的来源切换与语言对照，仅限隔离验证。
 - 补充 Siftivra 双状态节点中目标提示的全文、语言与礼貌播报核验。
 - 补充 Siftivra 状态通知的宿主布局与依赖差异，未修改产品。
 - 补充 Rune Kit Core 编辑回调对照，记录暂不替换 Siftivra 搜索框的依据。
