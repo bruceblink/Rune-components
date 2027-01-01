@@ -29,11 +29,11 @@ Windows: append .exe to binary path. Native GUI needs a desktop/compositor; see 
 - apps/gallery: isolated development and test app.
 - integration/: read-only product-source probes; optional and not part of the default workspace.
 - scripts/: lock checks, visual evidence, native diagnostics.
-- docs/: product, architecture, roadmap, release/acceptance.
+- docs/: design and development plan, architecture, release and acceptance evidence.
 
 See examples/README.md, benchmarks/README.md, CONTRIBUTING.md and docs/compatibility-policy.md. Source is GPL-3.0-or-later; Rune is an external MIT dependency (NOTICE). No formal production release or consumer migration. Development source pre-releases follow [release policy](docs/release-policy.md).
 
-当前设计边界、阶段状态和开发顺序见[设计与开发计划](docs/01-design-development-plan.md)。
+唯一的产品设计与开发排期入口：[设计与开发计划](docs/01-design-development-plan.md)。
 
 ## Compact status badge (G4.3)
 

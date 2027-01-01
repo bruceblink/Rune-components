@@ -2,7 +2,7 @@
 
 ## Authority and scope
 - This project provides Rune components, not product business logic or a replacement renderer.
-- Read docs/product-design.md, docs/architecture.md, docs/roadmap.md and compatibility-policy.json before changing code.
+- Read docs/01-design-development-plan.md, docs/architecture.md, docs/component-specification.md and compatibility-policy.json before changing code.
 - Siftivra, RoamSend and PAP are the consumer requirements (only verified candidate/production status may be claimed). Never modify their repositories as part of component work without separate explicit authorization.
 - Use Rust 1.101.0 for the full development CI; keep Edition 2024 and Cargo `rust-version = "1.99.1"`. Run the independent Linux MSRV gate with exactly Rust 1.99.1; do not raise the minimum only because the development toolchain changes. Pin Rune and Rune Kit Core to the exact same full Git revision. No branch, path, or registry substitution in committed manifests for upstream Rune.
 - Never silently move only one consumer to a new release. Use one exact component version and immutable published source across all three. No release claims based on development probes.

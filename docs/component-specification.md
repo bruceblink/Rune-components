@@ -1,6 +1,6 @@
 # 组件规格与公共 API
 
-本规格覆盖组件库当前 `0.1.0` 未发布开发版中的 Button、TextInput、Progress、Notice 和主题适配。`rune-component-contracts` 定义与渲染无关的状态和主题类型。`rune-components` 公开 Rune `El` 组件，并委托 Rune Kit Core 绘制和处理交互。
+本规格覆盖组件库开发主线中的 Button、TextInput、Progress、Notice、StatusBadge、EmptyState 和主题适配。`rune-component-contracts` 定义与渲染无关的状态和主题类型。`rune-components` 公开 Rune `El` 组件，并委托 Rune Kit Core 绘制和处理交互。
 
 ## 兼容约定
 
@@ -33,6 +33,10 @@
 `NoticeTone` 将 `Info`、`Success`、`Warning`、`Error`、`Offline` 与 `NoticeAnnouncement` 分开。`NoticeState::default()` 为 `Info` 与 `Static`。Tone 表示可见语气，不能自动决定辅助技术公告级别。错误也不会自动变成 Assertive。
 
 根导出提供 `notice` 和 `notice_with_locale`。宿主传入已翻译的可见文案、稳定 key、明确的 `NoticeState` 和 `Kit`。key 或 message 为空白时分别返回 `NoticeError::BlankKey` 和 `NoticeError::BlankMessage`。`Static` 映射为 `note`，`Polite` 映射为 `status`，`Assertive` 映射为 `alert`。Offline 使用中性色，因为消费者尚未批准独立离线色板。组件不保存消息、不安排更新，不包含队列、计时器、重试或 I/O。
+
+## StatusBadge
+
+`status_badge` 和 `status_badge_with_locale` 显示静态短标签，状态含义和翻译由宿主提供。需要主动播报的消息使用 Notice。见 [G4.3 验收记录](g43-triad-status-badge.md)。
 
 ## EmptyState
 
