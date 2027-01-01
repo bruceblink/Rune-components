@@ -26,3 +26,13 @@ assert_eq!(targets[0].1.language(), Some("en"));
 ```
 
 两种尺寸各有两个状态节点，但每次只有一个节点与目标消息全文相同，且标记为礼貌播报和英语。将期望语言临时改为日语时，首个尺寸即因实际值为英语而失败；恢复后两个尺寸均通过。这只证明当前英文示例的离屏语义。不能推断读屏软件实际朗读次数，也不能将默认英语用于其他语言。
+
+## G4.11：PAP 历史快照空结果与来源切换
+
+2027-01-02，macOS ARM64。使用 [G4.5 固定组合](g45-fixed-triad.md)的 PAP 隔离副本，不是当前产品主线。仅使用合成 SQLite 快照。
+
+在 `apps/desktop/rune-du0` 的 `rejected_snapshots_recover_to_an_explicit_empty_page` 关闭前，从空结果切换至合成演示，确认 history-status 消失；切回时仅提示手动刷新，刷新后再检查无旧行、只有一个带标签的 Status、标签为“No global events.”且 Live 为 Polite。另核对该节点的语言为 en，保留原文件字节与关闭检查。
+
+- 原始文本标签通过状态与切换检查，但节点语言是 None。此处仅说明缺少节点级语言，不能据此断言系统读屏失败。
+- 在副本中复用演示区 ThemeSpec 和共享 notice，沿用 history-status 键；失败为 Error，其他提示为 Info，均为 Polite。非空页标题不改。执行 `cargo test --offline --locked --features history rejected_snapshots_recover_to_an_explicit_empty_page`，语言及切换断言通过。再执行 `cargo test --offline --locked --features history`，库 36 项、宿主 11 项通过。
+- 不改变业务状态机、异步读取、产品依赖或公共接口。没有原生读屏和视觉等价结论，不能以此批准产品迁移。
