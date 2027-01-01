@@ -26,3 +26,13 @@ cargo test --offline --locked
 ## 验收边界
 
 本轮不替代原生键盘、输入法、读屏、设备帧耗时或三平台验收。保留产品当前默认依赖，尤其不能把声明组件依赖视为完成 Siftivra 搜索输入和三类边框语义的实际接入。
+
+## G4.13 两个消费者更新后的隔离复验
+
+2027-01-02，macOS ARM64，Rust 1.101.0。沿用上文候选 A。两个桌面包原始 Cargo.toml 和 Cargo.lock 均与 G4.5 逐字节相同。对以下固定源码分别导出独立副本，先用原始依赖，再仅在副本切换到 A，按上文命令核对依赖和测试。
+
+- Siftivra `454ffcb6070b193a412791d6e0bf9abad85658cc`。桌面包变化仅涉及 crawler_batch.rs 和 crawler_outcome.rs。原版和候选各通过 664 项，均忽略 s3_synthetic_feed_external。包数 220 → 224，移除 57 个旧身份、加入 61 个新身份。
+- Personal Agent Platform `a6a3ce3f3679a9ad3bb15dc677a30aa3807981fc`。Rune 桌面包变化仅涉及 README.md 和 history_host_tests.rs。两组命令均加 `--features history`，各通过 36 项库测试和 13 项宿主测试，均忽略 full_page_refresh_timings。包数 117 → 117，替换两个组件包的身份。
+- RoamSend 仍为上文固定提交，沿用已有结果，不计入本轮测试数。
+
+两组各通过 713 项，同一产品的通过用例名称一致。Rune 特性未变，每份候选锁只有一份 Rune 和 Rune Kit Core，未引入 Gallery。上述改动没有直接修改既有控件实现，未重跑控件替换实验。[搜索焦点](g47-search-compatibility.md)和[浅色警告文字对比度](g46-siftivra-theme.md)仍有差异。未修改产品依赖，不代表原生或迁移验收。
