@@ -182,3 +182,50 @@ fn notice_warning_label_roles() {
         assert_eq!(title >= 4.5, title_passes);
     }
 }
+
+#[test]
+fn warning_pixels() {
+    type Sample = (bool, [u8; 3]);
+    fn view(s: &Sample, _: &mut rune::Cx<Sample>) -> rune::El {
+        use rune_components::{NoticeAnnouncement, NoticeState, NoticeTone, notice};
+        let t = ThemeTokens::for_appearance(s.0);
+        let mut theme = semantic(t, t.necessary_control_border);
+        theme.palette.warning = s.1;
+        let kit = theme_kit(theme).unwrap();
+        notice(
+            "warn",
+            "Warning: waiting for connection",
+            NoticeState::new(NoticeTone::Warning, NoticeAnnouncement::Static),
+            &kit,
+        )
+        .unwrap()
+    }
+    for s in [
+        (false, [157, 94, 0]),
+        (false, [145, 86, 0]),
+        (true, [245, 183, 91]),
+    ] {
+        let mut rt = rune::Runtime::new(s, view, (420., 80.), rune::Env::new(true, 2.));
+        rt.frame(0.);
+        let px = rt.capture_subtree_pixels("warn").unwrap();
+        assert_eq!(px.size(), (840, 160));
+        let (background, body) = if s.0 {
+            ([41, 38, 33], [238, 238, 241])
+        } else {
+            ([233, 227, 223], [26, 28, 31])
+        };
+        // Allow font rasterization to vary; check opaque interiors, not edge coverage.
+        for color in [background, s.1, body] {
+            assert!(
+                px.rgba()
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .any(|c| c[3] == 255 && c[..3] == color),
+                "missing opaque {color:?} in warning sample {s:?}"
+            );
+        }
+        assert!(contrast(body, background) >= 4.5);
+        assert!(contrast(s.1, background) >= 3.0);
+    }
+}
