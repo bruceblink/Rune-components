@@ -1,37 +1,37 @@
 # Rune Components 设计与开发计划
 
-这是唯一的产品设计与开发排期入口。组件库复用三款产品中相同的控件行为，不要求三个产品使用相同页面。三方已通过同一候选的隔离构建与现有回归。Siftivra 控件主题的隔离验证已记录实际对比度。搜索输入直接替换未通过。构建前绑定可恢复回调，但焦点键仍不同，保留产品原控件。[状态通知](g49-status.md)通过隔离布局回归，英文部分结果提示的目标节点唯一，PAP 空结果提示完成隔离语言与来源切换核对，[RoamSend 等值进度切换](g49-status.md#g412-roamsend-等值进度切换)通过隔离回归。三者均不据此切换产品依赖或扩大公共 API。
+这是唯一的产品设计与开发排期入口。组件库复用三款产品中相同的控件行为，不要求三个产品使用相同页面。**当前仍在 G4。** 同一开发候选已通过固定版本的隔离回归，但三个产品实际依赖不同。当前优先复验新提交，不切换默认依赖，不新增公共 API。
 
-## 2027-01-01 基线
+## 2027-01-02 主线核查
 
-- [组件库主线核查点](https://github.com/bruceblink/rune-components/tree/1e16717052330f8ce44dfe41d089d350d8050203)包含六个组件、语义主题和可选 OpenCode Gallery。Rust Edition 2024；完整开发检查使用 Rust 1.101.0；Linux 独立检查最低支持版本 1.99.1。[四项检查](https://github.com/bruceblink/rune-components/actions/runs/52871946108)不能替代设备验收。
+- [组件库主线核查点](https://github.com/bruceblink/rune-components/tree/b7d417733e706df6753784bbe4a9a83c9f9062a1)包含六个组件、语义主题和可选 OpenCode Gallery。Rust Edition 2024；完整开发检查使用 Rust 1.101.0；Linux 独立检查最低支持版本 1.99.1。[四项检查均通过](https://github.com/bruceblink/rune-components/actions/runs/53231197264)，但不能替代设备验收。
 - [开发源码预发行 v0.1.0-rc.1](https://github.com/bruceblink/rune-components/releases/tag/v0.1.0-rc.1) 只对应 `df45f402049d00b9c6baaa0b568e03cffdf6d947`，不含后加的 EmptyState 和 OpenCode 示例。即使版本字符串相同，也不能把主线当作该发行物。正式版未发布。
 - Rune A 为 `080b6271e3f0d3e15b2d7c0a718265217a6a8084`，本库与 Rune Kit Core 固定在此提交。Rune B 为 `32ca207562f0f043d00773373f914f389ac7dc34`，只作为比较对象，不自动升级或降级任何产品。
 
 ### 三个产品各自使用什么
 
-- [Siftivra 桌面端](https://github.com/bruceblink/Siftivra/blob/dd682d0baf1125f7daae86fd05ec18225488b0e0/apps/desktop/Cargo.lock)：Rune B，未锁定 Rune Kit Core 或本库。先检查搜索输入、状态通知和分隔线、控件边框、必要边框的颜色语义，不接管事件聚合与阅读状态。
-- [RoamSend R0 实验](https://github.com/bruceblink/roamsend/blob/867cfad234c12ff9c59e77fce7d4d6de5da75800/experiments/rune-r0/Cargo.lock)：Rune A 和上述预发行提交。Notice 与 Progress 的实验使用不代表真实传输。必须区分计数达到总量和接收方验证完成。
-- [Personal Agent Platform（PAP）Rune 桌面候选](https://github.com/bruceblink/personal-agent-platform/blob/23857ec598570729bcf1a70b273d3ebf36c97bc1/apps/desktop/rune-du0/Cargo.lock)：Rune A 与旧候选 `0.1.0`，提交 `76f03286c2d715700f2954274367765aee7808b2`。目录名仍含 DU0，但已包含 DU2 只读历史窗口。核对 Notice、切换来源与空结果，不引入生产调度。
+- [Siftivra 桌面端](https://github.com/bruceblink/Siftivra/blob/a2ea781f3eee90172a4a664a361f1aeaca42dfcf/apps/desktop/Cargo.lock)：Rune B，未锁定 Rune Kit Core 或本库。先检查搜索输入、状态通知和分隔线、控件边框、必要边框的颜色语义，不接管事件聚合与阅读状态。
+- [RoamSend R0 实验](https://github.com/bruceblink/roamsend/blob/e005fd12709cadbe68043d90cf637416cfb29506/experiments/rune-r0/Cargo.lock)：Rune A 和上述预发行提交。Notice 与 Progress 的实验使用不代表真实传输。必须区分计数达到总量和接收方验证完成。
+- [Personal Agent Platform（PAP）Rune 桌面候选](https://github.com/bruceblink/personal-agent-platform/blob/0a0a530fcd6dde251ae9773c819d3d2594793266/apps/desktop/rune-du0/Cargo.lock)：Rune A 与旧候选 `0.1.0`，提交 `76f03286c2d715700f2954274367765aee7808b2`。目录名仍含 DU0，但已包含 DU2 只读历史窗口。核对 Notice、切换来源与空结果，不引入生产调度。
 
 三方工具链均固定 1.101.0，不代表依赖相同。按下列顺序，清单最低 Rust 版本分别为 1.100.1、1.99.1、1.100.1。使用包含下列 Git 对象的同级仓库复核：
 
 ```sh
 python3 scripts/audit_triad_versions.py \
-  --siftivra ../Siftivra dd682d0baf1125f7daae86fd05ec18225488b0e0 \
-  --roamsend ../roamsend 867cfad234c12ff9c59e77fce7d4d6de5da75800 \
-  --pap ../personal-agent-platform 23857ec598570729bcf1a70b273d3ebf36c97bc1
+  --siftivra ../Siftivra a2ea781f3eee90172a4a664a361f1aeaca42dfcf \
+  --roamsend ../roamsend e005fd12709cadbe68043d90cf637416cfb29506 \
+  --pap ../personal-agent-platform 0a0a530fcd6dde251ae9773c819d3d2594793266
 ```
 
 实测返回 1，依赖不一致，`release_eligible=false`。生产锁验收未执行。新一轮检查前重新固定各仓提交；不替换[历史探针](../integration/README.md)的输入。
 
-## 2027-01-02 隔离复验
+## G4 隔离结果及适用范围
 
-[三产品固定候选的版本、锁定测试和范围](g45-fixed-triad.md)记录新一轮输入，未改变产品默认依赖。以下 G4 收尾仍须区分依赖验证、控件接入和实际设备验收。
-
-[G4.6 Siftivra 控件主题隔离验证](g46-siftivra-theme.md)：深色必要边框通过完整严格主题校验；浅色必要边框通过边框对比度检查，但警告文字角色仍不足 4.5:1。产品主题修正及实际设备验收仍未完成。
-
-[G4.7 搜索输入隔离替换](g47-search-compatibility.md)：文本可编辑，但焦点键变化且宿主输入回调未触发。保留产品原实现。
+- [G4.5 和 G4.13 三产品回归](g45-fixed-triad.md)：统一候选使用 Rune A 和组件提交 `b54c0303bf37f9b1d6757f75b2dfefc94a04cb5e`。G4.5 原版和候选各通过 734 项；G4.13 只复验 Siftivra 和 PAP，两组各通过 713 项。两轮样本重叠，不相加。上述主线与候选的 `crates/`、根清单和锁文件无差异。
+- 本次核查的三个产品包与各自最近一次上述实验相比，清单与锁文件均未变。Siftivra 调整了抓取工作线程和预览；PAP 增加历史宿主测试与刷新验证；RoamSend 仅修改归档验证脚本及其测试。旧结果不代表已对这三份新提交运行测试。
+- [G4.6、G4.14、G4.15 主题](g46-siftivra-theme.md)：保留三类边框。原浅色警告文字为 3.753:1，隔离候选在普通表面为 4.856:1。在带底色的提示框中，该候选作为图标为 4.094:1，说明文字为 13.431:1。当前 Notice 不设标题；若标题使用图标色则不足 4.5:1。另一个标题候选为 4.673:1，尚未批准替换产品色值。
+- [G4.7 和 G4.8 搜索输入](g47-search-compatibility.md)：直接替换丢失输入回调，构建前绑定可恢复回调，但焦点标识仍不同。保留 Siftivra 原搜索框。
+- [G4.9 至 G4.12 状态显示](g49-status.md)：Siftivra 英文部分结果提示的目标节点唯一；PAP 仅空结果可考虑使用共享通知，保留非空标题；RoamSend 合成进度保持 100% 时，仍能区分待确认与已验证。不能据此认定真实传输或原生读屏通过。
 
 ## 已完成的工程范围
 
@@ -41,7 +41,7 @@ python3 scripts/audit_triad_versions.py \
 
 ## 下一步和退出条件
 
-1. **G4 收尾：同一候选复验。** 先沿用上面的固定输入，补齐 Siftivra 的组件语义适配，保留 RoamSend 和 PAP 的回归证据。产品或组件基线变化时，重新固定源码，分别在隔离副本比较原依赖与统一候选 A。记录清单、锁差异、特性、目标平台和命令。三方均需通过锁定构建与上述业务场景回归，确认没有第二份 Rune 类型或默认引入 Gallery 特性。若 Siftivra 在 A 上出现 API 或主题差异，保留 B 的原实现，单独评估适配成本。不得用历史双探针替代第三方结果。
+1. **G4 收尾：同一候选复验。** 按上面列出的产品提交复跑 Siftivra 桌面测试、PAP 历史测试与刷新验证、RoamSend 归档验证；无变化的场景引用原记录。随后在离屏渲染中分别核对警告说明、图标与底色，记录主题、缩放及取样位置；标题只作对照，不能作为修改现有 Notice 的理由。搜索替换须同时保留宿主焦点标识与输入回调，否则继续用原控件。产品或组件基线变化时，重新固定源码，分别在隔离副本比较原依赖与统一候选 A。记录清单、锁差异、特性、目标平台和命令。三方均需通过锁定构建与上述业务场景回归，确认没有第二份 Rune 类型或默认引入 Gallery 特性。若 Siftivra 在 A 上出现 API 或主题差异，保留 B 的原实现，单独评估适配成本。不得用历史双探针替代第三方结果。
 2. **原生验收，可并行。** 按[原生平台手册](native-platform.md)验证窗口、键盘焦点、中文输入法、读屏、高对比度、缩放和实际设备帧耗时。逐平台记录设备、刷新率、样本和异常长帧复验。缺设备标为未执行或受阻；CPU 图像、模拟操作和托管构建不能替代这些结果。
 3. **G5 产品接入，尚未完成。** 经各产品单独批准，在候选分支接入真实页面。分别验证搜索编辑与主题、传输失败与验证成功、历史切换后旧结果不覆盖新状态。保存三个应用的构建、原生操作与回退记录。任一失败不切换产品默认依赖。
 4. **G5 正式发布，尚未授权。** 按[发布策略](release-policy.md)核验准确提交、三平台完整检查、最低版本、制品及许可证。仅正式发布后使用已有的 `scripts/check_consumer_locks.py` 核验三个真实锁文件的相同正式版本与不可变源码。缺少任一产品证据都不能宣布完成统一接入。回退时三方分别恢复先前已验证的清单和锁，复测同一场景，不覆盖标签。
