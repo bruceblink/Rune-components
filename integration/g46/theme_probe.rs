@@ -158,3 +158,27 @@ fn warning_label() {
         assert!(theme_kit(s).is_ok());
     }
 }
+
+#[test]
+fn notice_warning_label_roles() {
+    // The shared Notice uses a description, not a title. Test the optional
+    // upstream title separately on its tinted background, not the canvas.
+    for (dark, warning, title_passes) in [
+        (false, [157, 94, 0], false),
+        (false, [145, 86, 0], true),
+        (true, [245, 183, 91], true),
+    ] {
+        let t = ThemeTokens::for_appearance(dark);
+        let mut theme = semantic(t, t.necessary_control_border);
+        theme.palette.warning = warning;
+        let kit = theme_kit(theme).unwrap();
+        let bg = rgb(kit.c.warning.bg);
+        let body = contrast(rgb(kit.c.text_base), bg);
+        let icon = contrast(rgb(kit.c.warning.icon), bg);
+        let title = contrast(rgb(kit.c.warning.fg), bg);
+        println!("{warning:?} bg={bg:?} body={body:.3} icon={icon:.3} title={title:.3}");
+        assert!(body >= 4.5);
+        assert!(icon >= 3.0);
+        assert_eq!(title >= 4.5, title_passes);
+    }
+}
