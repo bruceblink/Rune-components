@@ -130,3 +130,31 @@ fn actual_roles_report_contract_results() {
         }
     }
 }
+
+#[test]
+fn warning_label() {
+    for dark in [false, true] {
+        let t = ThemeTokens::for_appearance(dark);
+        let mut s = semantic(t, t.necessary_control_border);
+        let original = s.palette.warning;
+        let color = t.warning;
+        let factor = if dark { 1.0 } else { 0.72 };
+        s.palette.warning = rgb(Color {
+            r: color.r * factor,
+            g: color.g * factor,
+            b: color.b * factor,
+            a: color.a,
+        });
+        for bg in [s.palette.surface, s.base.canvas, rgb(t.sidebar)] {
+            let c = contrast(s.palette.warning, bg);
+            println!(
+                "dark={dark} original={original:?} candidate={:?} bg={bg:?} ratio={c:.3}",
+                s.palette.warning
+            );
+            assert!(c >= 4.5);
+        }
+        assert_eq!(rgb(t.warning), original);
+        s.validate().unwrap();
+        assert!(theme_kit(s).is_ok());
+    }
+}
